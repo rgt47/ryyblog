@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -76,14 +76,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="../../">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d1f979f567abd94e3c058709025db867.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-e62389b1d4ad27fe3c2b8a654c43b03a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -154,13 +155,14 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-<meta name="quarto:status" content="draft">
 
 
 <meta property="og:title" content="A Home Server for a Five-Machine Research Fleet – focusonr">
 <meta property="og:description" content="How a repurposed 2016 MacBook Pro running Linux Mint serves a five-machine research fleet as its Borg repository host, its Time Machine share, and its remote of last resort for code that cannot go to GitHub. Covers the hardware realities of a laptop server, stable addressing over Tailscale, a default-deny firewall, an ext4 SSD with TRIM over USB, and the Samba details that kept the share unreachable until they were fixed.">
 <meta property="og:image" content="https://focusonr.org/posts/sec-five-machine-storage/media/images/hero.jpg">
 <meta property="og:site_name" content="focusonr">
+<meta property="og:image:height" content="893">
+<meta property="og:image:width" content="1600">
 <meta name="twitter:title" content="A Home Server for a Five-Machine Research Fleet – focusonr">
 <meta name="twitter:description" content="How a repurposed 2016 MacBook Pro running Linux Mint serves a five-machine research fleet as its Borg repository host, its Time Machine share, and its remote of last resort for code that cannot go to GitHub. Covers the hardware realities of a laptop server, stable addressing over Tailscale, a default-deny firewall, an ext4 SSD with TRIM over USB, and the Samba details that kept the share unreachable until they were fixed.">
 <meta name="twitter:image" content="https://focusonr.org/posts/sec-five-machine-storage/media/images/hero.jpg">
@@ -168,19 +170,18 @@ document.addEventListener('DOMContentLoaded', function() {
 <meta name="twitter:card" content="summary_large_image">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top"><div id="quarto-draft-alert" class="alert alert-warning"><i class="bi bi-pencil-square"></i>Draft</div>
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../../index.html">
     <span class="navbar-title">focusonr</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -209,6 +210,7 @@ document.addEventListener('DOMContentLoaded', function() {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -217,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
@@ -262,7 +264,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="index.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content column-page-left" id="quarto-document-content">
+<main class="content column-page-left" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -341,6 +343,25 @@ AUTHOR NOTES
 </figure>
 </div>
 <p><em>A retired laptop at the center of the fleet: always awake, closed by default, and holding backups it cannot read.</em></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Updated 2026-11-23
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Changes since the last revision, made in the body below:</p>
+<ul>
+<li><strong>Addressing.</strong> The Borg clients now try the server’s LAN name first and fall back to its Tailscale address, after Tailscale failing to start on two Macs stopped their backups for weeks.</li>
+<li><strong>Append-only.</strong> Borg’s append-only mode does not refuse a client’s deletion; it makes it reversible. The server’s root-owned nightly snapshots of the repositories are now described.</li>
+<li><strong>Monitoring.</strong> The server runs a daily check that every client repository has a recent archive.</li>
+<li><strong>Roles.</strong> <code>/srv/data</code> now holds the simulation data store rather than a fetch-only research data area, and the faster Linux laptop is the default simulation host.</li>
+</ul>
+</div>
+</div>
 <section id="introduction" class="level1">
 <h1>Introduction</h1>
 <p>Five machines are enough to need a center. This post describes the one in our fleet: a 2016 MacBook Pro, retired from daily use, running Linux Mint, and serving the other four machines as their backup destination and as a home for the few things that must not leave the house.</p>
@@ -373,7 +394,7 @@ Note
 <ul>
 <li>Document the server’s roles and, as importantly, what it does not do.</li>
 <li>Show how a laptop is made to behave like a server: no sleep on lid close, no suspend, full-disk encryption.</li>
-<li>Explain why scripted connections use Tailscale addresses and only the Time Machine share uses the LAN.</li>
+<li>Explain how clients reach the server: the backups by its LAN name with Tailscale as the fallback, the simulation client by Tailscale, and the Time Machine share by the LAN alone.</li>
 <li>Give the firewall policy, the external SSD setup, and the Samba share configuration as trimmed, real excerpts.</li>
 <li>Record the failures, each of which produced a rule worth keeping.</li>
 </ul>
@@ -408,12 +429,12 @@ Note
 <td>any machine</td>
 </tr>
 <tr class="even">
-<td>Research data area</td>
-<td>plain directory under <code>/srv/data</code>, fetched, not synced</td>
-<td>any machine</td>
+<td>Simulation data store</td>
+<td><code>/srv/data/prj</code>, owned by the simulation account, filled by the clients</td>
+<td>julia, athena, joe</td>
 </tr>
 <tr class="odd">
-<td>Simulation host (one of two)</td>
+<td>Simulation host (the slower of two; zeus is the default)</td>
 <td>rootless Podman containers and a one-at-a-time job queue; see <a href="../zc-offload-simulations-home-server/">Offloading R Simulations to a Home Server</a></td>
 <td>julia, athena, joe</td>
 </tr>
@@ -488,11 +509,11 @@ Note
 </section>
 <section id="addressing-tailscale-for-scripts-the-lan-for-samba" class="level1">
 <h1>Addressing: Tailscale for Scripts, the LAN for Samba</h1>
-<p>Every scripted connection to mercury uses its Tailscale address. Only Time Machine, through Samba, uses the LAN. (The simulation client was briefly an exception: on two of the Macs it defaulted to the server’s <code>.local</code> multicast name. That name depends on multicast DNS, which failed on the first lookup after a quiet period on both Macs tested (then worked), so all three Macs now default to the Tailscale alias, and the <code>.local</code> aliases are used only when typed. The cost is that submitting a job needs Tailscale running even at home.)</p>
+<p>For two months every scripted connection to mercury used its Tailscale address, and only Time Machine, through Samba, used the LAN. Since November the Borg clients try the server’s LAN name first and use the Tailscale address only when the LAN path does not answer within a few seconds; the reasons are below. (The simulation client was briefly an exception: on two of the Macs it defaulted to the server’s <code>.local</code> multicast name. That name depends on multicast DNS, which failed on the first lookup after a quiet period on both Macs tested (then worked), so all three Macs now default to the Tailscale alias, and the <code>.local</code> aliases are used only when typed. The cost is that submitting a job needs Tailscale running even at home.)</p>
 <p>The reason is a failure. mercury originally appeared in each client’s SSH configuration under its LAN address, which the home router assigns by DHCP. After a reboot in late September 2026 the router handed mercury new addresses. Nothing announced the change: the Borg jobs on athena, joe, and zeus simply timed out every night until a status check found them. julia was unaffected because its configuration already used the Tailscale address, which does not change when the LAN does.</p>
 <p>The fix had a second lesson in it. Each client names the server in two places: the general <code>~/.ssh/config</code>, and a separate SSH config that the Borg script passes with <code>ssh -F</code> so that only the restricted backup key is offered. Correcting the first file left the backups failing; only correcting the second fixed them. The client side is described in the backup post; on this side, the rule is simple:</p>
 <ul>
-<li>Scripts address the server by its Tailscale address (or its Tailscale name), never by a DHCP-assigned LAN address.</li>
+<li>Scripts never depend on a DHCP-assigned LAN address alone. The first remedy was the Tailscale address; that moved the dependency to Tailscale, which on two Macs later failed to start at login and stopped their backups for more than two weeks. The backup’s SSH configuration now tests the server’s LAN name and falls back to the Tailscale address, so either path can fail without stopping it.</li>
 <li>Services that must be reached over the LAN, here the Samba share, should have their LAN address reserved in the router, so that a reboot cannot move them.</li>
 <li>When the address of a machine changes, search every client for every file that names it before declaring the fix done.</li>
 </ul>
@@ -527,7 +548,8 @@ Note
   --restrict-to-repository /srv/backup/athena",restrict ssh-ed25519 ...</code></pre>
 <p>(Shown wrapped; in the file it is one line per key.) The effect:</p>
 <ul>
-<li>A client key cannot open a shell, read another machine’s repository, or delete existing archives. The worst an attacker holding one key can do is add data to that one repository.</li>
+<li>A client key cannot open a shell or reach another machine’s repository. Append-only mode does not stop it deleting its own archives: the deletion is recorded and the data kept, so it can be rolled back, but it is not refused.</li>
+<li>So the server also keeps snapshots. At 03:30, after every client has finished, a root timer writes a dated copy of all repositories into a directory only root can read, with hard links so that unchanged files cost no space; two weeks of dailies and earlier Sundays are kept. No client credential reaches it. The snapshots share the server’s disk, so they protect against a compromised client, not against losing the server.</li>
 <li>Because access is append-only, clients cannot prune. Pruning runs quarterly and by hand, with the passphrase typed at the time, because the server holding the repositories never holds their passphrases. The policy and its reasoning are in <a href="../sec-three-tier-backup-architecture/">Research Backup Architecture</a>.</li>
 <li>The repositories live on the internal SSD, not on the external Time Machine disk, so the two backup tiers do not share a device.</li>
 </ul>
@@ -598,7 +620,7 @@ ACTION=="add|change", ATTRS{idVendor}=="04e8", \
 <h2 class="anchored" data-anchor-id="binding-to-interfaces-and-waiting-for-them">Binding to Interfaces, and Waiting for Them</h2>
 <p>The share was configured to listen only on chosen interfaces:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode ini code-with-copy"><code class="sourceCode ini"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[global]</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">   interfaces </span><span class="ot">=</span><span class="st"> lo wlp2s0 wlx9cefd5fb70dd</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">   interfaces </span><span class="ot">=</span><span class="st"> lo &lt;internal-wifi&gt; &lt;usb-wifi&gt;</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dt">   bind interfaces only </span><span class="ot">=</span><span class="st"> </span><span class="kw">yes</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This is good practice (Samba does not answer on the Tailscale interface at all) and it caused two failures.</p>
 <p><strong>Samba started before the network.</strong> At boot, <code>smbd</code> started before the USB Wi-Fi adapter had an address, bound only to loopback, and never retried. From the LAN the share simply refused connections, while the disk itself was mounted and writable. A systemd drop-in makes Samba wait for the network:</p>
@@ -616,7 +638,7 @@ ACTION=="add|change", ATTRS{idVendor}=="04e8", \
 <h1>Research Data and Git Remotes of Last Resort</h1>
 <p>Two smaller roles round out the server.</p>
 <p><code>/srv/git</code> holds bare repositories for work that must never have a GitHub remote, such as repositories holding subject-level clinical data. A clone over SSH (<code>git clone mercury:/srv/git/&lt;name&gt;.git</code>) gives them an off-machine copy without a third party.</p>
-<p><code>/srv/data</code> holds research data that is not in git. Clients fetch from it; they do not each keep a synchronized, mutable copy, which is the model that produced dozens of conflict copies under Dropbox. One practical warning from seeding it: macOS ships <code>openrsync</code> as <code>rsync</code>, and during the migration it twice exited with status 0 while silently omitting thousands of files. Seed with a <code>tar</code> stream, or install GNU rsync, and count files on both sides afterward.</p>
+<p><code>/srv/data</code> was designed to hold research data that is not in git, for clients to fetch from rather than each keep a synchronized, mutable copy, the model that produced dozens of conflict copies under Dropbox. In practice no client fetches from it: projects carry their data in their own folders, and since October <code>/srv/data</code> holds the simulation data store, owned by the simulation account and filled by the clients when they send a project’s data for a job. One practical warning from seeding it: macOS ships <code>openrsync</code> as <code>rsync</code>, and during the migration it twice exited with status 0 while silently omitting thousands of files. Seed with a <code>tar</code> stream, or install GNU rsync, and count files on both sides afterward.</p>
 <p>Whether this directory should become an S3-compatible object store, with content hashes and versioning, is argued in <a href="../sec-object-store-research-data/">Object Storage for Research Data</a>. Every lesson in this post (stable addressing, a firewall first, waiting for the network at boot, checking real listening sockets) would apply to that service unchanged.</p>
 </section>
 <section id="verification" class="level1">
@@ -651,7 +673,7 @@ ACTION=="add|change", ATTRS{idVendor}=="04e8", \
 <section id="things-to-watch-out-for" class="level1">
 <h1>Things to Watch Out For</h1>
 <ol type="1">
-<li><strong>DHCP addresses move.</strong> Address the server by its Tailscale address in scripts, and reserve LAN addresses for LAN services.</li>
+<li><strong>DHCP addresses move, and overlays can stop.</strong> Give scripts a LAN name with an overlay fallback, and reserve LAN addresses for LAN services.</li>
 <li><strong>Server names live in more than one file.</strong> A restricted-key setup has its own SSH config; search every client for every file that names the server.</li>
 <li><strong>A status check must cover every machine.</strong> The first check after the address change looked only at the Macs; zeus’s backups had been failing just as long and were found a day later.</li>
 <li><strong><code>bind interfaces only</code> plus a late network means loopback only.</strong> Order Samba after <code>network-online.target</code> and verify with <code>ss</code>.</li>
@@ -670,7 +692,7 @@ ACTION=="add|change", ATTRS{idVendor}=="04e8", \
 <h2 class="anchored" data-anchor-id="lessons-learned">Lessons Learned</h2>
 <ul>
 <li><strong>The failures were silent.</strong> Borg timed out, Samba listened on loopback, and nothing reported either. Each was found by reading a log or checking a socket, not by an alert.</li>
-<li><strong>Stable names beat convenient ones.</strong> The LAN address was easy to type and wrong a week later; the Tailscale address has not changed.</li>
+<li><strong>Stable names beat convenient ones, and two paths beat one.</strong> The LAN address was easy to type and wrong a week later; the Tailscale address has not changed, but Tailscale itself can be down. A LAN name with a Tailscale fallback survives either failure.</li>
 <li><strong>Defense in depth is cheap here.</strong> The firewall, Samba’s <code>hosts allow</code>, a separate Samba password, and client-side encryption each cover a mistake in the others.</li>
 <li><strong>Experiments on a backup target need an exit.</strong> HFS+ was a reasonable hypothesis, tested, and abandoned the first time it could not be verified.</li>
 <li><strong>A server that cannot read what it stores is a smaller target, for confidentiality.</strong> Holding encrypted repositories without their passphrases keeps a compromise of mercury from becoming a compromise of every machine’s data. It does not protect availability: Borg’s append-only mode is enforced by the restricted keys, not by file permissions, so code running as the account that owns the repositories could delete the backups even though it could not read them. Simulation jobs originally ran as that account, which made the server’s second role a route to its first. They now run as a separate unprivileged account (described in <a href="../zc-offload-simulations-home-server/">Offloading R Simulations to a Home Server</a>), whose file permissions give it no access to the repositories.</li>
@@ -684,7 +706,7 @@ ACTION=="add|change", ATTRS{idVendor}=="04e8", \
 <li>Remote unlock very probably does not work until a wired adapter is attached, so any reboot needs someone at the server.</li>
 <li>The server’s own <code>/etc</code>, including the LUKS and remote-unlock configuration, is not in any backup.</li>
 <li>The Time Machine share is treated as a convenience tier. athena’s research data also exists in Borg and in its cloud copies; the share itself has no second copy.</li>
-<li>There is no automated alerting on the server’s services; the verification list above is run by hand. Alerts now exist for failed Borg runs and for a stale Time Machine backup, but both are sent from the clients.</li>
+<li>There is no automated alerting on the server’s services; the verification list above is run by hand. Alerts exist for failed Borg runs and a stale Time Machine backup, sent from the clients, and the server checks daily that every client repository has a recent archive. Nothing checks the server itself from outside.</li>
 <li>Simulation jobs run as a dedicated account, <code>simrun</code>, with no <code>sudo</code> and no access to the backup repositories, in rootless containers under that account. A job can still fill the disk or keep the CPU busy, so a runaway job affects availability, and <code>simrun</code> owns the simulation data store. Mercury remains the slower of the two simulation hosts, with four threads.</li>
 </ul>
 </section>
@@ -705,9 +727,9 @@ ACTION=="add|change", ATTRS{idVendor}=="04e8", \
 <p>A home server for a small fleet does not need to be new or fast. It needs to stay awake, keep a stable address, refuse everything it was not asked to accept, and fail loudly enough to be noticed. The old MacBook Pro does the first three well. The fourth is still done by reading logs, which is the reason the series keeps returning to monitoring.</p>
 <p>Takeaways:</p>
 <ul>
-<li>Address servers by a stable overlay name (Tailscale), not by a DHCP-assigned LAN address.</li>
+<li>Address servers by a LAN name with a stable overlay fallback (Tailscale), never by a DHCP-assigned LAN address alone.</li>
 <li>Start with a default-deny firewall and open each service deliberately, then restrict it again at the service.</li>
-<li>Store backups the server cannot decrypt, through keys that can only append.</li>
+<li>Store backups the server cannot decrypt, through append-only keys, and keep root-owned snapshots that no client key can reach.</li>
 <li>For Samba on Linux: ext4, a mountpoint guard, <code>nofail</code>, TRIM via udev, and a boot ordering dependency on the network.</li>
 <li>After every reboot, check what is actually listening, not what the configuration intends.</li>
 </ul>
@@ -746,7 +768,7 @@ ACTION=="add|change", ATTRS{idVendor}=="04e8", \
 <p><strong>Session information:</strong></p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
-<pre><code>R version 4.6.0 (2026-04-24)
+<pre><code>R version 4.6.2 (2026-10-29)
 Platform: aarch64-apple-darwin23
 Running under: macOS Tahoe 26.6.2
 
@@ -764,14 +786,14 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 loaded via a namespace (and not attached):
- [1] htmlwidgets_1.6.4 compiler_4.6.0    fastmap_1.2.0     cli_3.6.6        
- [5] tools_4.6.0       htmltools_0.5.9   parallel_4.6.0    otel_0.2.0       
+ [1] htmlwidgets_1.6.4 compiler_4.6.2    fastmap_1.2.0     cli_3.6.6        
+ [5] tools_4.6.2       htmltools_0.5.9   parallel_4.6.2    otel_0.2.0       
  [9] yaml_2.3.12       rmarkdown_2.31    knitr_1.51        jsonlite_2.0.0   
 [13] xfun_0.62         digest_0.6.39     rlang_1.2.0       evaluate_1.0.5   </code></pre>
 </div>
 </div>
 <hr>
-<p><em>Rendered on 2026-11-16 at 08:57 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sec-five-machine-storage/analysis/report/index.qmd</em></p>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sec-five-machine-storage/analysis/report/index.qmd</em></p>
 </section>
 <section id="lets-connect" class="level1">
 <h1>Let’s Connect</h1>
@@ -871,7 +893,8 @@ loaded via a namespace (and not attached):
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -880,8 +903,69 @@ loaded via a namespace (and not attached):
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -895,6 +979,7 @@ loaded via a namespace (and not attached):
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1057,44 +1142,54 @@ loaded via a namespace (and not attached):
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1192,6 +1287,9 @@ loaded via a namespace (and not attached):
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 <footer class="footer">

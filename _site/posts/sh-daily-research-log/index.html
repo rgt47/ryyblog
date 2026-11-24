@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -76,14 +76,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="../../">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d1f979f567abd94e3c058709025db867.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-e62389b1d4ad27fe3c2b8a654c43b03a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -167,23 +168,20 @@ document.addEventListener('DOMContentLoaded', function() {
 <meta name="twitter:image" content="https://focusonr.org/posts/sh-daily-research-log/media/images/hero.png">
 <meta name="twitter:creator" content="@rgt47">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image-height" content="800">
-<meta name="twitter:image-width" content="1200">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../../index.html">
     <span class="navbar-title">focusonr</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -212,6 +210,7 @@ document.addEventListener('DOMContentLoaded', function() {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -220,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
@@ -263,7 +262,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="index.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content column-page-left" id="quarto-document-content">
+<main class="content column-page-left" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -331,7 +330,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>Maintaining a consistent research log is harder than it sounds, and I started losing track of what I had accomplished across ten concurrent projects. The problem was not motivation; it was friction. Opening a text editor, remembering the right file, formatting the entry, and committing the changes felt like too many steps for something that should take sixty seconds.</p>
 <p>The first version of this idea was sketched out but never actually built. It was a three-script pipeline: dictate into ChatGPT’s web interface, copy the summary to the clipboard, and run a script to append it to a single tagged log file. What I actually ended up building and using every day is different in almost every respect. It is one script, <code>tn</code>, and it talks to Google’s Gemini API directly through <code>curl</code>, with no browser and no clipboard hop in the middle.</p>
 <p>This post documents <code>tn</code> as it exists on disk today: what it stores, how the pieces fit together, and where its rough edges are. Some of those rough edges are worth calling out explicitly. They are the kind of thing that is easy to miss when a script has grown past its original design in small increments.</p>
-<p>More formally, this documents the file-system layer of the Workflow Construct described in <a href="../wf-construct-overview-anchor/">A Workflow Construct for the Modern Data Scientist</a>. The convention that all research projects live under <code>~/prj/NN-name/</code> and are synced continuously by Dropbox is the substrate <code>tn</code> depends on. Its notes directory, <code>~/prj/research_update</code>, is itself a Dropbox-synced path, even though (as covered below) it is not a Git repository.</p>
+<p>More formally, this documents the file-system layer of the Workflow Construct described in <a href="../wf-construct-overview-anchor/">A Workflow Construct for the Modern Data Scientist</a>. The convention that all research projects live in a local <code>~/prj</code>, organized by area into numbered project folders, is the substrate <code>tn</code> depends on. Its notes directory, <code>~/prj/admin/notes</code> (formerly <code>~/prj/research_update</code>, and synced by Dropbox until the lab left Dropbox in September 2026), is not a Git repository, as covered below.</p>
 <section id="motivations" class="level2">
 <h2 class="anchored" data-anchor-id="motivations">Motivations</h2>
 <ul>
@@ -381,7 +380,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-la</span> ~/bin/tn</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lrwxr-xr-x</span> 1 zenn staff 15 Jun 27 10:55 tn <span class="at">-</span><span class="op">&gt;</span> ai-notes-gemini</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>It is a single ~720-line bash script, not a pipeline of smaller scripts. Every note-taking, reviewing, editing, and deleting operation is a mode of the same executable, dispatched from a <code>case</code> statement over its command-line flags.</p>
-<p>Each project gets its own file, <code>~/prj/research_update/&lt;project&gt;_notes.txt</code>, and each entry in that file follows a fixed, delimited format:</p>
+<p>Each project gets its own file, <code>~/prj/admin/notes/&lt;project&gt;_notes.txt</code>, and each entry in that file follows a fixed, delimited format:</p>
 <pre><code>===== ENTRY: 2025-04-09 14:32:07 =====
 
 --- RAW ---
@@ -394,9 +393,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <section id="getting-started-notes-directory-layout" class="level1">
 <h1>Getting Started: Notes Directory Layout</h1>
 <p>The central notes directory is fixed inside the script:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">notes_dir</span><span class="op">=</span><span class="st">"</span><span class="va">$HOME</span><span class="st">/prj/research_update"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Because <code>~/prj</code> is a symlink into Dropbox, this directory is continuously synced off-machine, the same as any other project directory in the Workflow Construct. It is, however, <strong>not a Git repository</strong> on this machine, so there is no commit history, no diff view, and no way to recover a specific past state of a note file beyond whatever Dropbox’s own version history retains. The original design for this workflow assumed Git would provide an audit trail; the script that actually got built does not touch Git at all.</p>
-<p>Running <code>ls ~/prj/research_update</code> shows one text file per project the tool has been used on:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">notes_dir</span><span class="op">=</span><span class="st">"</span><span class="va">$HOME</span><span class="st">/prj/admin/notes"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>~/prj</code> is a plain local directory. This one is copied off the machine only by the nightly backups: an encrypted Borg archive to a home server and rclone copies to cloud drives. It is <strong>not a Git repository</strong>, so there is no commit history, no diff view, and the only way to recover a past state of a note file is from a nightly backup. The original design for this workflow assumed Git would provide an audit trail; the script that actually got built does not touch Git at all.</p>
+<p>Running <code>ls ~/prj/admin/notes</code> shows one text file per project the tool has been used on:</p>
 <pre><code>11-blockchain-curriculum_notes.txt
 fisherexacttestrx2_notes.txt
 prj_notes.txt
@@ -514,14 +513,14 @@ zzlongplot_notes.txt</code></pre>
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"No daily_log.md found in </span><span class="va">$notes_dir</span><span class="st">"</span></span>
 <span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Nothing in <code>tn</code> writes to <code>daily_log.md</code>. It is a holdover from the earlier tagged-single-log design that never got wired up to the per-project notes files this script actually maintains. On this machine, no such file exists in <code>~/prj/research_update</code>, so <code>-q</code> currently always falls into the “No daily_log.md found” branch. <code>tn -l</code> followed by <code>tn -r &lt;project&gt;</code> is the working substitute.</p>
+<p>Nothing in <code>tn</code> writes to <code>daily_log.md</code>. It is a holdover from the earlier tagged-single-log design that never got wired up to the per-project notes files this script actually maintains. On this machine, no such file exists in <code>~/prj/admin/notes</code>, so <code>-q</code> currently always falls into the “No daily_log.md found” branch. <code>tn -l</code> followed by <code>tn -r &lt;project&gt;</code> is the working substitute.</p>
 </section>
 <section id="things-to-watch-out-for" class="level2">
 <h2 class="anchored" data-anchor-id="things-to-watch-out-for">Things to Watch Out For</h2>
 <ol type="1">
-<li><p><strong><code>--delete</code> edits the notes file in place; <code>--edit</code> deliberately does not.</strong> <code>delete_entry</code> runs <code>sed -i ''</code> directly against a file inside <code>~/prj/research_update</code>, which is a Dropbox-synced path. <code>edit_entry</code>, in the same script, explicitly avoids in-place editing for this reason, writing a fresh tempfile and <code>mv</code>-ing it over the original instead. In-place editors that write-then-rename can race with a sync in progress on a cloud-mounted directory; <code>delete_entry</code> does not have that protection. Deleting entries during an active Dropbox sync is the highest-risk operation in this script.</p></li>
+<li><p><strong><code>--delete</code> edits the notes file in place; <code>--edit</code> deliberately does not.</strong> <code>delete_entry</code> runs <code>sed -i ''</code> directly against a file inside the notes directory. <code>edit_entry</code>, in the same script, explicitly avoids in-place editing, writing a fresh tempfile and <code>mv</code>-ing it over the original instead. In-place editors that write-then-rename can race with a sync in progress on a cloud-mounted directory. The notes directory was Dropbox-synced when this was written; it is local now, so the risk applies only if it is ever moved back under a sync service.</p></li>
 <li><p><strong><code>-q</code> / <code>--quick</code> does not read from where notes are written.</strong> It searches <code>daily_log.md</code>, a file nothing in <code>tn</code> populates and which does not currently exist. Treat <code>-q</code> as unimplemented rather than broken, and use <code>-r</code> with an explicit project name instead.</p></li>
-<li><p><strong>No version control on the notes files themselves.</strong> <code>~/prj/research_update</code> is not a Git repository. Notes are protected only by Dropbox’s file-sync history, not by commit-level diffs or an audit trail.</p></li>
+<li><p><strong>No version control on the notes files themselves.</strong> The notes directory is not a Git repository. Notes are protected only by the nightly backups, not by commit-level diffs or an audit trail.</p></li>
 <li><p><strong>Every note-taking or edit-with-resummarize call requires network access and a valid <code>GEMINI_API_KEY</code>.</strong> There is no retry or offline fallback; a failed <code>curl</code> call surfaces whatever Gemini’s API returned, unparsed, through the <code>jq -r</code> pipeline.</p></li>
 <li><p><strong>Delete confirmation shows only the first 20 lines</strong> (<code>head -20</code>) of the entry being removed. A long entry will not fully preview before the <code>[y/N]</code> prompt.</p></li>
 <li><p><strong>Project directory naming still matters for <code>-l</code>.</strong> Because notes files are keyed by <code>basename "$PWD"</code>, entering the wrong directory before running <code>tn</code> silently starts (or appends to) a differently-named project file.</p></li>
@@ -558,7 +557,7 @@ zzlongplot_notes.txt</code></pre>
 <li><strong>Run the test suite</strong> if the session changed anything beyond exploratory scratch work, with <code>make docker-test</code>. Skip this for a session that was pure data exploration with no code changes worth testing.</li>
 <li><strong>Commit the work</strong>, with a message describing what changed, not a placeholder. <code>zzgit</code> (or <code>git add</code> and <code>git commit</code> directly) stages, scans, and commits in one step.</li>
 <li><strong>Log the session with <code>tn</code>, not with the commit message.</strong> The commit message is a record of what changed in the code; the <code>tn</code> entry is a record of what was learned, what did not work, and what the next session should pick up. Running <code>tn</code> (or <code>tn -i</code> for a dictated version) captures that, and the accept, edit, revise loop means it takes a few seconds even when the day’s work does not summarize itself cleanly.</li>
-<li><strong>Push, if working across more than one machine</strong>, and do not assume this backs up the <code>tn</code> entry too. Notes captured by <code>tn</code> are not part of the project’s Git history (see the limitations above); pushing the code commit does nothing for the day’s <code>tn</code> entry, since <code>~/prj/research_update</code> lives outside the project repository entirely.</li>
+<li><strong>Push, if working across more than one machine</strong>, and do not assume this backs up the <code>tn</code> entry too. Notes captured by <code>tn</code> are not part of the project’s Git history (see the limitations above); pushing the code commit does nothing for the day’s <code>tn</code> entry, since <code>~/prj/admin/notes</code> lives outside the project repository entirely.</li>
 </ol>
 <p>Point 6 is worth restating on its own: the <code>tn</code> entry and the project’s Git commit are two separate trails that happen to close out at the same moment in this workflow, not one combined mechanism. Losing sight of that is an easy way to assume notes are backed up by a <code>git push</code> that never touched them.</p>
 </section>
@@ -593,9 +592,9 @@ zzlongplot_notes.txt</code></pre>
 <ul>
 <li>This workflow is macOS-specific due to its reliance on <code>osascript</code> and System Events for the <code>-i</code> dictation dialog.</li>
 <li>The system depends on Gemini API availability and a funded or quota-available API key. If the call fails, the raw notes are never lost (they exist in memory until the script exits) but they are also not saved automatically; there is no “save raw notes even if summarization fails” path.</li>
-<li>There is no automated backup beyond Dropbox’s file sync. Unlike a Git-backed log, there is no way to inspect what a note file looked like before a given delete or edit.</li>
+<li>The only history is the nightly backups. Unlike a Git-backed log, there is no way to inspect what a note file looked like before a given delete or edit made the same day.</li>
 <li><code>-q</code> / <code>--quick</code> is effectively dead code on this machine: the file it reads does not exist, and nothing in the script would create it.</li>
-<li><code>delete_entry</code>’s in-place <code>sed -i</code> is a real risk on a Dropbox-synced notes directory, more so than any other operation in the script.</li>
+<li><code>delete_entry</code>’s in-place <code>sed -i</code> was a real risk while the notes directory was Dropbox-synced; on a local directory it is ordinary in-place editing.</li>
 <li>The workflow does not handle attachments, images, or structured data. It is text-only by design.</li>
 </ul>
 </section>
@@ -604,7 +603,7 @@ zzlongplot_notes.txt</code></pre>
 <ol type="1">
 <li><p><strong>Harden <code>delete_entry</code> to match <code>edit_entry</code>.</strong> Rewrite it to build the post-delete content in a tempfile and <code>mv</code> it into place, the same pattern <code>edit_entry</code> already uses, removing the one in-place edit left in the script.</p></li>
 <li><p><strong>Either wire up <code>-q</code> or remove it.</strong> Either have the append path also write a project-tagged line to <code>daily_log.md</code>, restoring the original quick-lookup design, or have <code>-q</code> fall through to <code>tn -r &lt;current project&gt;</code> against the per-project file that already holds the data.</p></li>
-<li><p><strong>Initialize <code>~/prj/research_update</code> as a Git repository</strong>, with an automatic commit after each append, edit, or delete, to restore the audit-trail guarantee the original design assumed Git would provide.</p></li>
+<li><p><strong>Initialize <code>~/prj/admin/notes</code> as a Git repository</strong>, with an automatic commit after each append, edit, or delete, to restore the audit-trail guarantee the original design assumed Git would provide.</p></li>
 <li><p><strong>A lockfile around edit and delete.</strong> Two terminals running <code>tn -e</code> or <code>tn -d</code> against the same project at once could race on the same <code>mktemp</code>-plus-<code>mv</code> rebuild; a simple <code>flock</code> around the notes file would close that gap.</p></li>
 <li><p><strong>Parameterize the Gemini model and prompt.</strong> The model name (<code>gemini-2.5-flash</code>) and the summarization prompt are both hardcoded in <code>summarize_notes</code>; pulling them from <code>~/.env</code> or a config file would make the summarization style adjustable without editing the script.</p></li>
 <li><p><strong>Log visualization.</strong> A simple script that walks every <code>*_notes.txt</code> file and generates a timeline of entry counts per project over time would add a useful retrospective view, similar to what <code>-l</code> already sketches with its entry counts.</p></li>
@@ -784,7 +783,8 @@ zzlongplot_notes.txt</code></pre>
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -793,8 +793,69 @@ zzlongplot_notes.txt</code></pre>
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -808,6 +869,7 @@ zzlongplot_notes.txt</code></pre>
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -970,44 +1032,54 @@ zzlongplot_notes.txt</code></pre>
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1105,6 +1177,9 @@ zzlongplot_notes.txt</code></pre>
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 <footer class="footer">

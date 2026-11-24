@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ronald G. Thomas">
+<meta name="dcterms.date" content="2026-09-06">
+<meta name="description" content="A checklist for the failure modes specific to AI-generated R code, and a report of what it actually caught when run against fifteen packages headed for CRAN.">
+
+<title>A Review Checklist for AI-Assisted R Packages – focusonr</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e62389b1d4ad27fe3c2b8a654c43b03a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&amp;family=Open+Sans:ital,wght@0,400;0,600;1,400&amp;family=Fira+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/0fba9333d8.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+
+<!-- Custom meta tags for social sharing -->
+<meta property="og:site_name" content="focusonr">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@rgt47">
+
+<!-- Add responsive features -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<!-- Add analytics if needed -->
+<!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXX');
+</script> -->
+
+<!-- Add custom javascript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Remove code tools button completely
+  const codeButton = document.querySelector('.code-tools-button');
+  if (codeButton) {
+    codeButton.remove();
+  }
+
+  // Smooth scrolling for in-page anchor links (skip listing category elements)
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    if (anchor.closest('.quarto-listing-category')) return;
+    anchor.addEventListener('click', function (e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+});
+</script>
+
+
+<meta property="og:title" content="A Review Checklist for AI-Assisted R Packages – focusonr">
+<meta property="og:description" content="A checklist for the failure modes specific to AI-generated R code, and a report of what it actually caught when run against fifteen packages headed for CRAN.">
+<meta property="og:image" content="https://focusonr.org/posts/rp-ai-package-review-checklist/media/images/hero.jpg">
+<meta property="og:site_name" content="focusonr">
+<meta property="og:image:height" content="768">
+<meta property="og:image:width" content="1408">
+<meta name="twitter:title" content="A Review Checklist for AI-Assisted R Packages – focusonr">
+<meta name="twitter:description" content="A checklist for the failure modes specific to AI-generated R code, and a report of what it actually caught when run against fifteen packages headed for CRAN.">
+<meta name="twitter:image" content="https://focusonr.org/posts/rp-ai-package-review-checklist/media/images/hero.jpg">
+<meta name="twitter:creator" content="@rgt47">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">focusonr</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://rgtlab.org"> 
+<span class="menu-text">rgtlab.org</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://twitter.com/rgt47"> <i class="bi bi-twitter" role="img" aria-label="Twitter">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rgt47"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a>
+  <ul class="collapse">
+  <li><a href="#motivations" id="toc-motivations" class="nav-link" data-scroll-target="#motivations">Motivations</a></li>
+  <li><a href="#objectives" id="toc-objectives" class="nav-link" data-scroll-target="#objectives">Objectives</a></li>
+  </ul></li>
+  <li><a href="#what-this-does-not-cover" id="toc-what-this-does-not-cover" class="nav-link" data-scroll-target="#what-this-does-not-cover">What This Does Not Cover</a></li>
+  <li><a href="#what-is-an-ai-failure-mode" id="toc-what-is-an-ai-failure-mode" class="nav-link" data-scroll-target="#what-is-an-ai-failure-mode">What Is an AI Failure Mode?</a>
+  <ul class="collapse">
+  <li><a href="#one-mechanism-several-symptoms" id="toc-one-mechanism-several-symptoms" class="nav-link" data-scroll-target="#one-mechanism-several-symptoms">One mechanism, several symptoms</a></li>
+  <li><a href="#why-they-are-hard-to-catch" id="toc-why-they-are-hard-to-catch" class="nav-link" data-scroll-target="#why-they-are-hard-to-catch">Why they are hard to catch</a></li>
+  <li><a href="#the-status-of-this-category" id="toc-the-status-of-this-category" class="nav-link" data-scroll-target="#the-status-of-this-category">The status of this category</a></li>
+  </ul></li>
+  <li><a href="#the-checklist" id="toc-the-checklist" class="nav-link" data-scroll-target="#the-checklist">The Checklist</a>
+  <ul class="collapse">
+  <li><a href="#code-that-runs-at-build-time" id="toc-code-that-runs-at-build-time" class="nav-link" data-scroll-target="#code-that-runs-at-build-time">1. Code that runs at build time</a></li>
+  <li><a href="#provenance-and-licensing" id="toc-provenance-and-licensing" class="nav-link" data-scroll-target="#provenance-and-licensing">2. Provenance and licensing</a></li>
+  <li><a href="#fabricated-dependencies" id="toc-fabricated-dependencies" class="nav-link" data-scroll-target="#fabricated-dependencies">3. Fabricated dependencies</a></li>
+  <li><a href="#the-test-suite-is-not-independent-evidence" id="toc-the-test-suite-is-not-independent-evidence" class="nav-link" data-scroll-target="#the-test-suite-is-not-independent-evidence">4. The test suite is not independent evidence</a></li>
+  <li><a href="#numerical-correctness" id="toc-numerical-correctness" class="nav-link" data-scroll-target="#numerical-correctness">5. Numerical correctness</a></li>
+  <li><a href="#r-semantics-generated-code-gets-wrong" id="toc-r-semantics-generated-code-gets-wrong" class="nav-link" data-scroll-target="#r-semantics-generated-code-gets-wrong">6. R semantics generated code gets wrong</a></li>
+  </ul></li>
+  <li><a href="#what-it-caught" id="toc-what-it-caught" class="nav-link" data-scroll-target="#what-it-caught">What It Caught</a>
+  <ul class="collapse">
+  <li><a href="#the-predicted-failure-mode-was-absent" id="toc-the-predicted-failure-mode-was-absent" class="nav-link" data-scroll-target="#the-predicted-failure-mode-was-absent">The predicted failure mode was absent</a></li>
+  <li><a href="#what-was-actually-wrong" id="toc-what-was-actually-wrong" class="nav-link" data-scroll-target="#what-was-actually-wrong">What was actually wrong</a></li>
+  <li><a href="#a-false-positive-and-acting-on-it-too-early" id="toc-a-false-positive-and-acting-on-it-too-early" class="nav-link" data-scroll-target="#a-false-positive-and-acting-on-it-too-early">A false positive, and acting on it too early</a></li>
+  </ul></li>
+  <li><a href="#lessons-learned" id="toc-lessons-learned" class="nav-link" data-scroll-target="#lessons-learned">Lessons Learned</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#wrapping-up" id="toc-wrapping-up" class="nav-link" data-scroll-target="#wrapping-up">Wrapping Up</a>
+  <ul class="collapse">
+  <li><a href="#what-did-we-learn" id="toc-what-did-we-learn" class="nav-link" data-scroll-target="#what-did-we-learn">What Did We Learn?</a></li>
+  </ul></li>
+  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See Also</a></li>
+  <li><a href="#reproducibility" id="toc-reproducibility" class="nav-link" data-scroll-target="#reproducibility">Reproducibility</a></li>
+  <li><a href="#lets-connect" id="toc-lets-connect" class="nav-link" data-scroll-target="#lets-connect">Let’s Connect</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="index.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content column-page-left" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">A Review Checklist for AI-Assisted R Packages</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">r</div>
+    <div class="quarto-category">r-packages</div>
+    <div class="quarto-category">code-review</div>
+    <div class="quarto-category">ai-assisted-development</div>
+    <div class="quarto-category">cran</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    A checklist for the failure modes specific to AI-generated R code, and a report of what it actually caught when run against fifteen packages headed for CRAN.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page-left">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ronald G. Thomas </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">September 6, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This post is a work in progress and may change.</p>
+</div>
+</div>
+<!-- ============================================================================
+AUTHOR PROVIDES — concrete inputs the blogger must supply
+
+YAML FRONT MATTER
+  [x] title, date, categories, description filled in
+  [ ] draft: false    — flip when ready
+
+IMAGES (4 total: hero + 3 ambiance, all in media/images/)
+  [ ] Hero image (80% width)
+  [ ] Ambiance image 1 — after Objectives
+  [ ] Ambiance image 2 — before the empirical section
+  [ ] Ambiance image 3 — before Lessons Learned
+  [ ] media/images/README.md — sources + attribution for every image
+
+STATUS
+  This is a companion to rp-code-review-methodology. That post makes the
+  argument; this one supplies the operational checklist and reports what
+  it caught. Numbers in "What It Caught" come from a run against the
+  fifteen packages in ~/prj/sfw on 2026-09-05; re-verify before
+  publication if the packages have moved on.
+============================================================================ -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/images/hero.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+<p><em>A checklist is a claim about what goes wrong. This one was tested against fifteen packages, and it was wrong about several things.</em></p>
+<section id="introduction" class="level1">
+<h1>Introduction</h1>
+<p>A <a href="../rp-code-review-methodology/">companion post</a> argues that reviewing an AI-assisted R package requires a different kind of attention than reviewing a hand-written one, and it ends with an ownership test rather than a checklist. This post is the operational half: the specific checks worth running, and a report of what happened when they were run against fifteen packages being prepared for CRAN.</p>
+<p>The report is the more useful part. Published checklists are almost never tested, so it is rarely possible to tell which items earn their place. This one predicted several failure modes that turned out to be absent, missed a defect class it should have anticipated, and produced one false positive that was acted on before it was verified. All three are documented below, because a checklist whose track record is unknown is a checklist nobody should trust.</p>
+<section id="motivations" class="level2">
+<h2 class="anchored" data-anchor-id="motivations">Motivations</h2>
+<ul>
+<li><strong>The R-specific gap is real.</strong> Generic checklists for reviewing AI-generated code exist and are language-agnostic. The R package standards that do exist, from CRAN and from rOpenSci, contain no guidance on AI-assisted development at all.</li>
+<li><strong>Conformance is solved; judgment is not.</strong> <code>R CMD check</code>, <code>pkgcheck</code>, <code>lintr</code>, and <code>goodpractice</code> already cover most of what a machine can decide. What remains is exactly where generated code fails.</li>
+<li><strong>A checklist that has never been run is a hypothesis.</strong> Treating it as one, and reporting the result, is cheaper than discovering the gaps during a CRAN review.</li>
+</ul>
+</section>
+<section id="objectives" class="level2">
+<h2 class="anchored" data-anchor-id="objectives">Objectives</h2>
+<ol type="1">
+<li>Give the checks specific to AI-generated R code, each with a detection method rather than an exhortation.</li>
+<li>Say explicitly what to delegate to existing CRAN resources rather than duplicating them.</li>
+<li>Report what the checklist caught, and what it did not, across fifteen real packages.</li>
+<li>Record the checklist’s own errors, so that the next revision has something to correct.</li>
+</ol>
+<p><img src="media/images/ambiance1.jpg" class="img-fluid"></p>
+</section>
+</section>
+<section id="what-this-does-not-cover" class="level1">
+<h1>What This Does Not Cover</h1>
+<p>CRAN conformance is out of scope, deliberately. It is well served already, by resources that are maintained and will stay current in a way a blog post will not:</p>
+<ul>
+<li>The <a href="https://cran.r-project.org/web/packages/submission_checklist.html">CRAN submission checklist</a>, which is short, official, and normative.</li>
+<li>The <a href="https://cran.r-project.org/web/packages/policies.html">CRAN <em>Repository Policy</em></a>, which is binding and revised without announcement.</li>
+<li>ThinkR’s <a href="https://github.com/ThinkR-open/prepare-for-cran"><em>Prepare for CRAN</em></a>, the most complete community checklist, with a runnable summary script at the top.</li>
+<li>The <a href="https://r-pkgs.org/release.html">releasing chapter</a> of <em>R Packages</em>, and <code>usethis::use_release_issue()</code>, which generates a live checklist as a GitHub issue.</li>
+</ul>
+<p>Run those. The checklist below assumes they have passed, and addresses only what they do not look for.</p>
+</section>
+<section id="what-is-an-ai-failure-mode" class="level1">
+<h1>What Is an AI Failure Mode?</h1>
+<p>A failure mode is a characteristic way a thing breaks. An <em>AI failure mode</em>, as the term is used here, is a defect that appears in machine-generated code at a noticeably different rate, or in a different shape, than in code a person wrote by hand.</p>
+<p>The distinction matters because review is a search, and a search needs priors about where to look. A person writing R makes off-by-one errors, forgets edge cases, and gets careless near the end of a long function. A language model does not get careless and rarely makes off-by-one errors, but it will produce a call to a function that does not exist, and do so with the same fluency as the surrounding code that does. Reviewing generated code with a checklist built for human error searches in the wrong places.</p>
+<section id="one-mechanism-several-symptoms" class="level2">
+<h2 class="anchored" data-anchor-id="one-mechanism-several-symptoms">One mechanism, several symptoms</h2>
+<p>Generated code is produced by predicting plausible continuations of text. That single fact accounts for most of what follows.</p>
+<ul>
+<li><strong>Plausibility is not existence.</strong> A function name that <em>ought</em> to exist is emitted as though it does. This is hallucinated functionality, and in its supply-chain form, fabricated dependencies.</li>
+<li><strong>Plausibility reflects the corpus.</strong> Idioms that dominated the training data outrank current ones, which in R means <code>RCurl</code>, <code>rjson</code>, <code>XML</code>, and <code>sp</code> appearing in new code. This is the outdated-patterns mode, and it is the one case where the failure has a published list attached: rOpenSci names those packages, and <code>pkgcheck</code> flags them by name.</li>
+<li><strong>Plausibility rewards resemblance.</strong> Code can match the shape of a correct solution while missing the requirement it was meant to satisfy. This is pattern mimicry, and it is the hardest of the group to detect, because the code reads correctly.</li>
+<li><strong>There is no persistent intent.</strong> A convention established in the third function does not bind the twelfth, which produces scope drift across a long generation session.</li>
+<li><strong>Producing more is as cheap as producing less.</strong> Unrequested generality and guards that cannot fire accumulate at no cost to the generator and considerable cost to the reader. This is over-engineering and defensive redundancy.</li>
+<li><strong>Prose and code come from the same process.</strong> A comment or a citation is another plausible continuation, not a claim checked against the code beneath it. Hence comments that describe intent the code does not implement, and citations to papers that do not say what the text claims.</li>
+</ul>
+</section>
+<section id="why-they-are-hard-to-catch" class="level2">
+<h2 class="anchored" data-anchor-id="why-they-are-hard-to-catch">Why they are hard to catch</h2>
+<p>Three properties, none of which is typical of human error.</p>
+<p><strong>They fail silently, or not at all.</strong> A hallucinated call sitting in an error branch never executes, so the tests pass and the defect ships. A person’s typo usually breaks something visible immediately.</p>
+<p><strong>They read well.</strong> Fluency is what the generator optimizes, and reviewers skim fluent code. That instinct is exactly backwards here: in generated code, reading well is uninformative about being correct.</p>
+<p><strong>The tests share the flaw.</strong> When one model writes both the implementation and the tests, both encode the same reading of the requirement. A misreading is present on both sides, so the test confirms it rather than catching it. This is why a green suite from a single generation session is evidence of internal consistency and nothing more, and why the checklist below asks you to write the tests that matter yourself.</p>
+</section>
+<section id="the-status-of-this-category" class="level2">
+<h2 class="anchored" data-anchor-id="the-status-of-this-category">The status of this category</h2>
+<p>These groupings are observational. They come from watching generated code, not from measurement, and no published base rate exists for how often each occurs per thousand generated lines. That should temper how much weight the list carries.</p>
+<p>The exercise reported later in this post is a small piece of evidence against the strong version of the claim. Across fifteen packages, the loud modes were the ones that did not appear: no hallucinated functions, no fabricated dependencies, no fabricated citations, no build-time traps. What was actually wrong was quieter and, in one case, not on the list at all. Two readings are available and this exercise cannot separate them: either those packages had already been reviewed and the loud failures caught, or the discourse overstates their frequency.</p>
+<p>Either way, the honest framing is that an AI failure mode is a place worth looking, not a defect you should expect to find.</p>
+</section>
+</section>
+<section id="the-checklist" class="level1">
+<h1>The Checklist</h1>
+<p>Six groups. Each item states how to detect the problem, because an instruction to “check for X” without a method is not a check.</p>
+<p>Each item also carries one of two tags.</p>
+<p><strong>VERIFY</strong> means an assistant or a tool can do the work and you confirm the result. Twenty-two of the twenty-nine items are of this kind, and you should use a tool for them: a scan over parsed source is faster and more consistent than reading for <code>system.file()</code> calls by hand.</p>
+<p><strong>YOURS</strong> means the item cannot be delegated, and doing it another way is not doing it. There are seven.</p>
+<p>The dividing line is not difficulty. It is whether the item asks a question the <strong>code</strong> can answer, or one only the <strong>requirement</strong> can answer. An assistant can read code. It cannot read your intent, and it cannot serve as the independent party when the thing under review is its own output. Verifying a citation is a case of the second problem: fabricated citations are an AI failure mode, so asking the same class of tool to audit them is asking the suspect to investigate itself.</p>
+<p>The tag is a claim about delegability, not about confidence. <strong>VERIFY</strong> results deserve the same suspicion as any other generated artifact. Two of the findings reported later in this post were <strong>VERIFY</strong>-class, were stated as settled, and were wrong.</p>
+<section id="code-that-runs-at-build-time" class="level2">
+<h2 class="anchored" data-anchor-id="code-that-runs-at-build-time">1. Code that runs at build time</h2>
+<p>Code in <code>R/</code> executes when the package is <strong>built</strong>, often on a machine that is not the user’s, and the cached result ships. <em>R Packages</em> states the rule directly: any R code outside a function is suspicious and should be carefully reviewed. This belongs at the top of an AI-specific list because top-level code is the signature of a script idiom, and a script idiom is what a model trained on scripts produces.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>VERIFY</strong> No <code>system.file()</code> call at top level. The path is resolved at build time and will not exist on the user’s machine.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> No capability probe at top level. A color table or feature check computed on a headless build server reports that result forever, to everyone.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> No <code>foo &lt;- pkgB::blah</code> aliasing. This freezes the definition as it was on the build machine, so a later bug fix in <code>blah()</code> never reaches your users. Write <code>foo &lt;- function(...) pkgB::blah(...)</code>.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Remaining top-level code creates objects only, and none of those objects depend on the build environment.</label></li>
+</ul>
+<p><em>Detection:</em> parse each file in <code>R/</code> and list every top-level expression that is not a function definition. Constants, <code>R6Class()</code> calls, <code>new.env()</code>, and <code>utils::globalVariables()</code> are benign; anything that reads the filesystem, probes capabilities, or captures another package’s binding is not.</p>
+</section>
+<section id="provenance-and-licensing" class="level2">
+<h2 class="anchored" data-anchor-id="provenance-and-licensing">2. Provenance and licensing</h2>
+<p>This is the group with legal consequences, and the one where AI-assisted development is genuinely exposed. CRAN requires the maintainer to warrant that “the ownership of copyright and intellectual property rights of all components of the package must be clear and unambiguous,” and that they act on behalf of all credited authors. That is a claim about the origin of code whose origin the author cannot inspect.</p>
+<p>Two facts sharpen it. Stack Overflow answers are licensed CC BY-SA, which is compatible only with GPLv3, and models are trained heavily on Stack Overflow. And a derivative work does not require copied text: <em>R Packages</em> notes that re-implementing an algorithm from a source can qualify even when no line is shared.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>YOURS</strong> Any generated code resembling an identifiable existing implementation traced and attributed, or rewritten.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> License compatible with every dependency, remembering that compatibility is not symmetric: MIT code can be bundled into a GPL package, never the reverse.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Bundled or adapted code attributed, with authors given <code>ctb</code> and copyright holders <code>cph</code> in <code>Authors@R</code>, and <code>LICENSE.note</code> present if components carry different licenses.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> You can honestly sign the maintainer warranty. If you cannot say where a function came from, you cannot warrant that its copyright is unambiguous.</label></li>
+</ul>
+</section>
+<section id="fabricated-dependencies" class="level2">
+<h2 class="anchored" data-anchor-id="fabricated-dependencies">3. Fabricated dependencies</h2>
+<p>Published measurements put the rate of non-existent package suggestions from large language models at roughly one in five, and attackers register the names that models hallucinate most often, so that a later install of the “missing” dependency retrieves attacker-controlled code. This is a supply-chain vulnerability, not a typo.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>VERIFY</strong> Every entry in <code>Imports</code> and <code>Suggests</code> verified to exist in the registry it claims to come from.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Publisher and registration date plausible for a package of its stated age. A package registered last month that exactly matches the name an assistant suggested is a red flag, not a convenience.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Versions pinned and hashes verified.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Every referenced function confirmed to exist, including in error branches and escaped examples, where a bad reference fails silently because nothing executes it.</label></li>
+</ul>
+</section>
+<section id="the-test-suite-is-not-independent-evidence" class="level2">
+<h2 class="anchored" data-anchor-id="the-test-suite-is-not-independent-evidence">4. The test suite is not independent evidence</h2>
+<p>If the same assistant wrote both the implementation and the tests, they were derived from the same reading of the requirement. Any misreading is present in both, and the test confirms it rather than catching it. A green suite in this situation demonstrates internal consistency, which is worth something, and correctness, which it does not demonstrate at all.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>YOURS</strong> At least one test per critical behavior written by you, from the requirement, without reading the implementation. This is the only test in the suite that is actually evidence.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> No test asserts on the exact text of an R message. <em>Writing R Extensions</em> is explicit that these “change, and they can be translated.”</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> No test asserts the <strong>absence</strong> of a warning, which the same manual calls out as a habit of testthat users specifically.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Skip count read and every skip confirmed as intended. Skips are close to invisible in continuous integration, so a suite can appear to pass while much of it never ran.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Suite passes in randomized order. Order dependence is common in generated suites, because each test is written in the context of the ones before it.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> Every snapshot read before acceptance. Accepting one because the framework offered to is the coverage fallacy in different clothes: it records what the code does, not what it should do.</label></li>
+</ul>
+</section>
+<section id="numerical-correctness" class="level2">
+<h2 class="anchored" data-anchor-id="numerical-correctness">5. Numerical correctness</h2>
+<p>Relevant to any package doing real computation, and the group where a wrong answer is least likely to announce itself.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>VERIFY</strong> No floating-point equality comparison; tolerances used and justified.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Numerical tests carry a tolerance. <em>Writing R Extensions</em> is blunt: test accuracy only “if you have done a formal error analysis,” and checking that probabilities numerically sum to one is “silly.” Extended precision differs by CPU, compiler and flags, and arm64 macOS is the platform most often seen to differ.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> Every numeric literal justified, cited, or parameterized. An unexplained <code>1e-8</code> tolerance or iteration cap is a design decision nobody made.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> Every implemented algorithm traced to a citable source, and the citation verified to exist <strong>and</strong> to describe the method actually implemented.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> Results compared against a reference implementation where one exists.</label></li>
+</ul>
+</section>
+<section id="r-semantics-generated-code-gets-wrong" class="level2">
+<h2 class="anchored" data-anchor-id="r-semantics-generated-code-gets-wrong">6. R semantics generated code gets wrong</h2>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>VERIFY</strong> Missing-value policy explicit per function; <code>NaN</code> and <code>Inf</code> handled deliberately rather than incidentally.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Reference-semantics objects (<code>data.table</code>, <code>R6</code>, environments) not mutated through arguments. Generated code assumes copy-on-modify throughout, which is false for these.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> S3 methods for foreign generics registered with <code>@exportS3Method pkg::generic</code>. Plain <code>@export</code> silently fails, and the result works under <code>load_all()</code> and breaks once installed, which is the one configuration interactive development never exercises.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Every use of a <code>Suggests</code> package below <code>R/</code> guarded with <code>requireNamespace()</code> or <code>rlang::check_installed()</code>.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Base-package functions declared. <code>stats</code> and <code>utils</code> are attached in your session and will resolve silently while remaining undeclared.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> User state restored: <code>options()</code>, <code>par()</code>, <code>setwd()</code>, RNG. Prefer <code>withr::local_*()</code>, which captures and restores for you.</label></li>
+</ul>
+<p><img src="media/images/ambiance2.jpg" class="img-fluid"></p>
+</section>
+</section>
+<section id="what-it-caught" class="level1">
+<h1>What It Caught</h1>
+<p>The checklist above was run against fifteen R packages under active development, all built with the same scaffolding and all headed for CRAN. Fourteen reached a clean <code>R CMD check --as-cran</code>. The fifteenth was a scaffold rather than a package: one file below <code>R/</code>, no exports, an empty <code>man/</code>.</p>
+<p>Two caveats on that number before anything is read into it. Every check ran on one platform, macOS arm64 under R 4.6.1, so it says nothing about Windows, Linux, or R-devel. And it was reached only after fixing the defects described below; the first pass was considerably messier.</p>
+<p>The findings are more interesting than the pass rate.</p>
+<section id="the-predicted-failure-mode-was-absent" class="level2">
+<h2 class="anchored" data-anchor-id="the-predicted-failure-mode-was-absent">The predicted failure mode was absent</h2>
+<p>Section 1 above is the item I was most confident about, and it found almost nothing. Across fifteen packages, top-level code in <code>R/</code> existed but was uniformly benign: <code>R6Class()</code> definitions, <code>utils::globalVariables()</code> calls, constant vectors, and <code>new.env(parent = emptyenv())</code>. There was no <code>system.file()</code> at top level, no capability probe, and no <code>pkg::fun</code> aliasing anywhere. Eight packages had no top-level code at all.</p>
+<p>The same held for the failure modes that get the most attention in writing about AI-generated code. No fabricated dependency. No hallucinated function. No fabricated citation. The checklist predicted these; the packages did not have them.</p>
+<p>That is a real result and it deserves stating plainly rather than buried: <strong>the failure modes most discussed in the literature were the ones least present in practice.</strong> One reasonable explanation is that these packages had already been through the review process the companion post describes, so the loud failures were caught earlier. Another is that the base rates are simply lower than the discourse suggests. This exercise cannot distinguish the two.</p>
+</section>
+<section id="what-was-actually-wrong" class="level2">
+<h2 class="anchored" data-anchor-id="what-was-actually-wrong">What was actually wrong</h2>
+<p>The defects that surfaced were quieter and mostly mechanical.</p>
+<p><strong>An unescaped <code>%</code> cascading into three unrelated-looking symptoms.</strong> One package had <code>\code{"80%"}</code> and <code>dx: 100%</code> inside roxygen comments. In Rd, <code>%</code> begins a comment and swallows the rest of the line, which was consuming closing braces. This produced three separate reports that looked unconnected: roxygen warning about mismatched braces, an undocumented <code>width</code> argument in one Rd file, and a “Dropping empty section \details” note in another. Escaping them as <code>\%</code> fixed all three at once. Nothing in the AI-failure-mode literature predicts this, and no item on my checklist covered it.</p>
+<p><strong>Documentation drift with a timestamp.</strong> Another package had a codoc mismatch: the documentation described <code>data = NULL</code> while the function took <code>strata_var</code> and <code>strata_val</code>. The file times settle the question. The Rd was generated at 16:06 and the source edited at 16:29, and <code>roxygenise()</code> was never re-run. <code>R CMD check</code> caught it only because the <em>signature</em> changed. Had the semantics changed while the arguments stayed put, nothing would have flagged it, which is the case the companion post’s function-by-function review exists to catch.</p>
+<p><strong>A 42MB vendored library shipping in the tarball.</strong> One package carried a <code>.cache/R/renv/...</code> tree for a Linux platform, gitignored but not listed in <code>.Rbuildignore</code>, producing a 21MB source tarball against CRAN’s 10MB limit. One line fixed it; the tarball fell to 1.0MB.</p>
+<p><strong>Undeclared base-package functions.</strong> Three packages used <code>stats</code> or <code>utils</code> functions with neither an <code>Imports</code> entry nor a namespace import. These resolve silently in an interactive session because those packages are attached, which is exactly why they survive.</p>
+<p><strong>Documentation that was never generated.</strong> One package had complete roxygen comments and an empty <code>man/</code> directory. <code>roxygenise()</code> had simply never been run, so sixteen exported functions were undocumented.</p>
+<p>The rest were metadata: development version numbers still at <code>0.0.0.9000</code>, a changelog sentence sitting in the <code>Description</code> field, a stale <code>Date</code>, a <code>VignetteBuilder</code> declared with no vignettes to build, and a 71KB development roadmap shipping in a tarball.</p>
+</section>
+<section id="a-false-positive-and-acting-on-it-too-early" class="level2">
+<h2 class="anchored" data-anchor-id="a-false-positive-and-acting-on-it-too-early">A false positive, and acting on it too early</h2>
+<p>One item on the checklist was wrong, and worth recording because of how it failed.</p>
+<p>To find exported functions lacking a <code>@return</code> tag, I compared the count of <code>@export</code> tags to the count of <code>@return</code> tags per package. That heuristic reported one package missing roughly fifteen return values. It is wrong: functions sharing a help topic through <code>@rdname</code>, or inheriting through <code>@inherit</code>, are documented once for the group, so the counts do not correspond.</p>
+<p>The failure that mattered was not the bad heuristic but the order of operations. I acted on it, adding <code>@return</code> tags to ten <code>print()</code> methods, and only then checked the generated <code>Rd</code> files, which is where the answer actually lives. Every package had complete <code>\value</code> sections already. The ten edits were reverted.</p>
+<p>The correct check is one line and operates on the output rather than the input:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rd topics lacking a \value section</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>rds <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">"man"</span>, <span class="at">pattern =</span> <span class="st">"[.]Rd$"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Filter</span>(<span class="cf">function</span>(p) {</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  txt <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">readLines</span>(p, <span class="at">warn =</span> <span class="cn">FALSE</span>), <span class="at">collapse =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\\\</span><span class="st">docType</span><span class="sc">\\</span><span class="st">{(package|data)</span><span class="sc">\\</span><span class="st">}"</span>, txt) <span class="sc">&amp;&amp;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"</span><span class="sc">\\\\</span><span class="st">value</span><span class="sc">\\</span><span class="st">{"</span>, txt)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}, rds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The general lesson generalizes past this instance: <strong>verify against the artifact the requirement is about.</strong> CRAN reads <code>Rd</code> files, so the check belongs on <code>Rd</code> files. A proxy measured on the source is a hypothesis about the artifact, and hypotheses should be confirmed before they are acted on.</p>
+<p><img src="media/images/ambiance3.jpg" class="img-fluid"></p>
+</section>
+</section>
+<section id="lessons-learned" class="level1">
+<h1>Lessons Learned</h1>
+<p><strong>Conceptual:</strong></p>
+<ul>
+<li>The loud failure modes are the ones that get written about, and in this sample they were the ones that did not occur. Quiet, mechanical defects dominated.</li>
+<li>Several findings had one cause and several symptoms. Reading the check output as a list of independent problems would have produced three fixes where one was needed.</li>
+<li>Documentation drift is the failure mode this exercise supports most strongly, and the only one where the evidence was unambiguous.</li>
+</ul>
+<p><strong>Technical:</strong></p>
+<ul>
+<li>Check the built tarball, not the source directory. Several findings concerned what <code>.Rbuildignore</code> did and did not exclude, which is invisible until the tarball exists.</li>
+<li><code>R CMD build --no-build-vignettes</code> produces vignette warnings that are artifacts of the flag. I generated ten of them and briefly believed they were real.</li>
+<li><code>_R_CHECK_CRAN_INCOMING_REMOTE_=false</code> avoids a network dependency in the incoming-feasibility check, which otherwise fails when CRAN’s server is slow.</li>
+</ul>
+<p><strong>Gotchas:</strong></p>
+<ul>
+<li>A clean <code>R CMD check</code> says nothing about whether the implementation matches the design. Fourteen packages reached <code>Status: OK</code> without a single line of their code being read.</li>
+</ul>
+</section>
+<section id="limitations" class="level1">
+<h1>Limitations</h1>
+<ul>
+<li>Fifteen packages by one author using one scaffold is not a sample anyone should generalize from. The absence of fabricated dependencies here is evidence about these packages, not about AI-generated R code.</li>
+<li>All checks ran on macOS arm64 under one R version. No Windows, no Linux, no R-devel. For the numerical items in particular this is the wrong platform to draw conclusions from.</li>
+<li>Nothing in this exercise tested correctness. Every finding above is mechanical. The judgment items on the checklist, which are the ones that matter most, were not exercised at all.</li>
+<li>The checklist has now been run once. One run tells you which items fire, not which items are worth keeping.</li>
+</ul>
+</section>
+<section id="wrapping-up" class="level1">
+<h1>Wrapping Up</h1>
+<section id="what-did-we-learn" class="level2">
+<h2 class="anchored" data-anchor-id="what-did-we-learn">What Did We Learn?</h2>
+<p>A checklist is a claim about what goes wrong, and claims can be checked. This one was right that AI-assisted packages need attention beyond <code>R CMD check</code>, and wrong about where that attention was most needed. The failure modes it emphasized were absent; the defects it found were quieter and, in one case, entirely unanticipated.</p>
+<p><strong>Main takeaways:</strong></p>
+<ul>
+<li>Delegate CRAN conformance to resources that are maintained. Spend your own effort on what they do not cover.</li>
+<li>Verify against the artifact the requirement concerns, not a proxy for it, and confirm before acting.</li>
+<li>A clean check is a floor. Fourteen packages passed without anyone reading their code.</li>
+<li>Seven of twenty-nine items cannot be delegated. Tag them, so that the small irreducible set is visible rather than scattered.</li>
+<li>Report what your checklist missed. An untested checklist is a hypothesis wearing the costume of a standard.</li>
+</ul>
+<p><strong>If you are trying this yourself:</strong> run the automated tools first and clear them completely, because their output is noisy enough to hide the judgment items underneath. Then work the six groups above. Then read the code, which none of this substitutes for.</p>
+</section>
+</section>
+<section id="see-also" class="level1">
+<h1>See Also</h1>
+<p>The argument behind this checklist, including the five review phases and the ownership test, is in <a href="../rp-code-review-methodology/">Code Review for AI-Assisted R Package Development</a>. An applied walkthrough on a single package is in <a href="../rp-code-review-exemplar/">Exemplar Code Review: The zzobj2fig Package</a>.</p>
+<p><strong>Key resources:</strong></p>
+<ul>
+<li><a href="https://cran.r-project.org/web/packages/submission_checklist.html">CRAN submission checklist</a></li>
+<li><a href="https://cran.r-project.org/web/packages/policies.html">CRAN Repository Policy</a></li>
+<li><a href="https://cran.r-project.org/doc/manuals/r-release/R-exts.html">Writing R Extensions</a></li>
+<li><a href="https://r-pkgs.org/">R Packages, 2nd ed.</a> — Wickham and Bryan</li>
+<li><a href="https://github.com/ThinkR-open/prepare-for-cran">Prepare for CRAN</a> — ThinkR</li>
+<li><a href="https://devguide.ropensci.org/">rOpenSci Packages: Development, Maintenance, and Peer Review</a></li>
+<li><a href="https://github.com/ropensci-review-tools/pkgcheck">pkgcheck</a></li>
+</ul>
+<hr>
+</section>
+<section id="reproducibility" class="level1">
+<h1>Reproducibility</h1>
+<p><strong>Sources.</strong> Checklist items are drawn from <em>Writing R Extensions</em> (R 4.6.x), the CRAN <em>Repository Policy</em>, <em>R Packages</em> 2nd ed., and the rOpenSci development guide, each read from source rather than from summaries, and cited inline where a claim is theirs.</p>
+<p><strong>The empirical section</strong> reports a run against fifteen packages on 2026-09-05, on macOS arm64 under R 4.6.1, using <code>R CMD build</code> followed by <code>R CMD check --as-cran</code> on the resulting tarball. Counts and findings are from those check logs.</p>
+<p><strong>AI involvement in this post:</strong> drafting was AI-assisted, and the package checks were run and interpreted with assistance. The false positive described above was mine in that process, and is reported because a post arguing for verification before action should say when that order was not followed. The framework, the argument, and the editorial judgment are the author’s.</p>
+<p><strong>Session information:</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>R version 4.6.2 (2026-10-29)
+Platform: aarch64-apple-darwin23
+Running under: macOS Tahoe 26.6.2
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: America/Los_Angeles
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+ [1] htmlwidgets_1.6.4 compiler_4.6.2    fastmap_1.2.0     cli_3.6.6        
+ [5] tools_4.6.2       htmltools_0.5.9   parallel_4.6.2    otel_0.2.0       
+ [9] yaml_2.3.12       rmarkdown_2.31    knitr_1.51        jsonlite_2.0.0   
+[13] xfun_0.62         digest_0.6.39     rlang_1.2.0       evaluate_1.0.5   </code></pre>
+</div>
+</div>
+<hr>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/ryyblog/posts/rp-ai-package-review-checklist/analysis/report/index.qmd</em></p>
+<hr>
+</section>
+<section id="lets-connect" class="level1">
+<h1>Let’s Connect</h1>
+<p>Corrections are particularly welcome here, since the value of this post depends on the findings being accurate.</p>
+<ul>
+<li><strong>GitHub</strong>: <a href="https://github.com/rgt47">rgt47</a></li>
+<li><strong>Email</strong>: <a href="https://rgtlab.org/contact">Contact form</a></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/focusonr\.org");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Ronald G. Thomas.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/rgt47/ryyblog">
+      <i class="bi bi-github" role="img" aria-label="Source on GitHub">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<!-- Fix category filtering. itemValues.categories is always a base64+URI-
+     encoded comma-joined blob and must be decoded before comparing. The
+     incoming `category` argument's encoding is NOT reliable: Quarto's own
+     native click path decodes it to plain text before calling
+     filterListingCategory, but other call sites (older cached scripts,
+     manual calls, other Quarto builds) pass the raw base64 data-category
+     value instead. A word like "docker" also happens to be valid-shaped
+     base64, so blindly re-decoding an already-plain-text argument silently
+     corrupts it rather than failing loudly. Match against both
+     interpretations instead of guessing which one applies. -->
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    function decodeCategory(value) {
+      try {
+        return decodeURIComponent(atob(value));
+      } catch (e) {
+        return value;
+      }
+    }
+
+    window.filterListingCategory = function(category) {
+      const listingIds = Object.keys(window['quarto-listings']);
+      for (const listingId of listingIds) {
+        const list = window['quarto-listings'][listingId];
+        if (list) {
+          if (category === '') {
+            list.filter();
+          } else {
+            const decodedTarget = decodeCategory(category);
+            list.filter(function (item) {
+              const itemValues = item.values();
+              if (itemValues.categories !== null && itemValues.categories !== undefined) {
+                const categories = decodeCategory(itemValues.categories)
+                  .split(",")
+                  .map(c => c.trim());
+                return categories.includes(category) || categories.includes(decodedTarget);
+              } else {
+                return false;
+              }
+            });
+          }
+        }
+      }
+    };
+  }, 500);
+});
+</script>
+
+<!-- PDF view/download button for blog posts -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Only add the button on post pages
+  if (window.location.pathname.includes('/posts/') && !window.location.pathname.endsWith('/posts/') && !window.location.pathname.endsWith('/posts/index.html')) {
+    var currentPath = window.location.pathname;
+    // Handle both /posts/name/ and /posts/name/index.html formats
+    var pdfPath;
+    if (currentPath.endsWith('/')) {
+      pdfPath = currentPath + 'index.pdf';
+    } else {
+      pdfPath = currentPath.replace('.html', '.pdf');
+    }
+
+    // Check if PDF exists first
+    fetch(pdfPath, { method: 'HEAD' })
+      .then(function(response) {
+        if (response.ok) {
+          // PDF exists, show download button
+          showDownloadButton(pdfPath);
+        }
+        // If PDF doesn't exist, don't show any button
+      })
+      .catch(function(error) {
+        // Error checking PDF, don't show any button
+      });
+  }
+});
+
+function showDownloadButton(pdfPath) {
+  var downloadBtn = document.createElement('div');
+  downloadBtn.className = 'pdf-download-button';
+
+  // Get file size if possible
+  fetch(pdfPath, { method: 'HEAD' })
+    .then(function(response) {
+      var size = response.headers.get('Content-Length');
+      var sizeText = '';
+
+      if (size) {
+        // Convert to MB or KB
+        var sizeInMB = size / (1024 * 1024);
+        if (sizeInMB >= 1) {
+          sizeText = ' (' + sizeInMB.toFixed(1) + ' MB)';
+        } else {
+          sizeText = ' (' + (size / 1024).toFixed(0) + ' KB)';
+        }
+      }
+
+      downloadBtn.innerHTML =
+        '<div class="alert alert-secondary d-flex align-items-center p-3" role="alert">' +
+        '  <a href="' + pdfPath + '" class="btn btn-primary btn-sm me-3" target="_blank">' +
+        '    <i class="bi bi-file-pdf me-1"></i> Download PDF' + sizeText +
+        '  </a>' +
+        '  <span class="small text-muted">View or save a printer-friendly version of this article</span>' +
+        '</div>';
+    })
+    .catch(function() {
+      // Basic fallback if we can't get file size
+      downloadBtn.innerHTML =
+        '<div class="alert alert-secondary d-flex align-items-center p-3" role="alert">' +
+        '  <a href="' + pdfPath + '" class="btn btn-primary btn-sm me-3" target="_blank">' +
+        '    <i class="bi bi-file-pdf me-1"></i> Download PDF' +
+        '  </a>' +
+        '  <span class="small text-muted">View or save a printer-friendly version of this article</span>' +
+        '</div>';
+    });
+
+  // Find where to insert the button (right after the title block)
+  var titleBlock = document.querySelector('.quarto-title-meta');
+  if (titleBlock) {
+    titleBlock.after(downloadBtn);
+  }
+}
+
+
+</script>
+
+<style>
+.pdf-download-button {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+</style>
+
+
+
+
+</body></html>

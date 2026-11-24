@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -76,14 +76,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="../../">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d1f979f567abd94e3c058709025db867.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-e62389b1d4ad27fe3c2b8a654c43b03a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -160,6 +161,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <meta property="og:description" content="The hub of a security series for a five-machine research fleet: what we defend against, the controls that answer each threat, the quarterly audit that keeps the controls from decaying, and the reading path through the rest of the series.">
 <meta property="og:image" content="https://focusonr.org/posts/sec-multi-laptop-threat-model/media/images/hero.jpg">
 <meta property="og:site_name" content="focusonr">
+<meta property="og:image:height" content="873">
+<meta property="og:image:width" content="1600">
 <meta name="twitter:title" content="Security Foundations for a Multi-Machine Research Fleet – focusonr">
 <meta name="twitter:description" content="The hub of a security series for a five-machine research fleet: what we defend against, the controls that answer each threat, the quarterly audit that keeps the controls from decaying, and the reading path through the rest of the series.">
 <meta name="twitter:image" content="https://focusonr.org/posts/sec-multi-laptop-threat-model/media/images/hero.jpg">
@@ -167,19 +170,18 @@ document.addEventListener('DOMContentLoaded', function() {
 <meta name="twitter:card" content="summary_large_image">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../../index.html">
     <span class="navbar-title">focusonr</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -208,6 +210,7 @@ document.addEventListener('DOMContentLoaded', function() {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -216,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
@@ -263,7 +266,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="index.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content column-page-left" id="quarto-document-content">
+<main class="content column-page-left" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -337,6 +340,8 @@ subset of an earlier checklist), analysis/configs/gpg-agent.conf.
 
   [x] Correction of 2026-11-16 (BLOG_UPDATE_PLAN.md 4.5): alerting,
       audit items 20-24, the November backup failures.
+  [x] Correction of 2026-11-21: the server-side Borg staleness check
+      (backup-freshness, in place since 2026-10-15 but not described).
   [ ] Add a control for ~/docs synchronization (Syncthing) once part 4
       describes it and the rationale is confirmed (plan C7).
   [ ] Add an off-site Borg control once the target is chosen (C9).
@@ -348,7 +353,33 @@ subset of an earlier checklist), analysis/configs/gpg-agent.conf.
 </figure>
 </div>
 <p><em>A credential store is only as strong as the machine it runs on, the key that unlocks it, and the habits that surround both.</em></p>
-<div class="callout callout-style-default callout-note callout-titled" title="Updated 2026-11-16">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Updated 2026-11-23
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Current state.</strong> The body now matches the fleet as of this date: <code>~/docs</code> is kept in step across the three Macs by Syncthing over Tailscale (control C11), the Linux laptop is the default simulation host, nightly backups reach the home server over the LAN first with Tailscale as the fallback, and root-owned snapshots on the server protect the Borg repositories against deletion by a client.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Updated 2026-11-21
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Alerting.</strong> The home server also sends a notification when any machine’s Borg repository has had no new archive for 20 hours. This check was already running but was not described here; it is the one alert that catches a machine that never started its backup. See <strong>Why the Backup Items Exist</strong>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -429,12 +460,12 @@ subset of an earlier checklist), analysis/configs/gpg-agent.conf.
 </tr>
 <tr class="odd">
 <td>zeus</td>
-<td>Linux laptop (ThinkPad); also a second, faster simulation host</td>
+<td>Linux laptop (ThinkPad); the default, faster simulation host</td>
 <td>Linux Mint 22</td>
 </tr>
 </tbody>
 </table>
-<p>All five machines encrypt their disks at rest: FileVault on the Macs, LUKS on the two Linux machines. Machines reach each other by their Tailscale addresses, which stay fixed when the home router hands out new LAN addresses. The LAN is used for the Time Machine share on the home server and, by default on two of the Macs, for the simulation service (with a Tailscale form of each alias for use away from home). Both Linux machines run a default-deny firewall: the home server’s has run since late September, and the laptop’s was found switched off on 2026-10-11 and turned on then. The home server holds the nightly Borg repositories for the other four machines and the Time Machine share for athena, and it backs up its own files to a repository on julia.</p>
+<p>All five machines encrypt their disks at rest: FileVault on the Macs, LUKS on the two Linux machines. Tailscale gives each machine a fixed address and serves as an encrypted transport. The nightly backups try the home server on the LAN first and fall back to Tailscale, so neither a changed LAN address nor a stopped Tailscale client stops them; the simulation clients default to the Tailscale form of each host alias. The LAN alone carries the Time Machine share on the home server. Both Linux machines run a default-deny firewall: the home server’s has run since late September, and the laptop’s was found switched off on 2026-10-11 and turned on then. The home server holds the nightly Borg repositories for the other four machines and the Time Machine share for athena, and it backs up its own files to a repository on julia.</p>
 </section>
 <section id="what-is-a-threat-model" class="level1">
 <h1>What Is a Threat Model?</h1>
@@ -572,6 +603,11 @@ subset of an earlier checklist), analysis/configs/gpg-agent.conf.
 <td>T5, T6</td>
 <td>This post</td>
 </tr>
+<tr class="odd">
+<td>C11. <code>~/docs</code> synchronized by Syncthing over Tailscale only, with versions kept</td>
+<td>T4, T6</td>
+<td><a href="../sec-dropbox-to-portable-sync/">Migrating Off Dropbox</a></td>
+</tr>
 </tbody>
 </table>
 <p>The research-data layer, where an object store with content hashes would add integrity checks that git cannot provide for large files, is treated as a design question rather than a deployed control in <a href="../sec-object-store-research-data/">Object Storage for Research Data</a>.</p>
@@ -589,7 +625,7 @@ subset of an earlier checklist), analysis/configs/gpg-agent.conf.
 <section id="c5.-ssh-keys-one-per-relationship" class="level2">
 <h2 class="anchored" data-anchor-id="c5.-ssh-keys-one-per-relationship">C5. SSH Keys, One per Relationship</h2>
 <p>The fleet uses a separate SSH key pair for each relationship rather than one key per person or per machine: a key for each git host, a key for interactive logins between machines, one key per machine for its nightly backup connection, and one key per client machine for the simulation service. Losing or exposing one key then affects one relationship.</p>
-<p>The backup keys show the pattern at its strongest. On the home server, each backup key is pinned in <code>authorized_keys</code> to a forced command that permits only an append-only Borg session against that machine’s own repository. A leaked backup key can add data to one repository; it cannot open a shell, read other machines’ backups, or delete anything. Because SSH offers every key named in the user’s config file, the backup script uses a separate config file of its own so that only the restricted key is presented. The details are in <a href="../sec-three-tier-backup-architecture/">Research Backup Architecture</a>.</p>
+<p>The backup keys show the pattern at its strongest. On the home server, each backup key is pinned in <code>authorized_keys</code> to a forced command that permits only an append-only Borg session against that machine’s own repository. A leaked backup key can add data to one repository; it cannot open a shell or read other machines’ backups. Append-only mode records a deletion rather than refusing it, so the server also keeps root-owned nightly snapshots of every repository, which no client key can reach. Because SSH offers every key named in the user’s config file, the backup script uses a separate config file of its own so that only the restricted key is presented. The details are in <a href="../sec-three-tier-backup-architecture/">Research Backup Architecture</a>.</p>
 <p>The same pattern covers a second service. A client machine that submits simulation jobs to a server has its own key, pinned to a forced command that runs a short gate script. The gate splits the original command into words without any shell and permits exactly two things: the one service program, and a git push into one folder. A leaked key of this kind cannot open a shell, copy files or forward a port. It can still submit jobs, which run code in a rootless container, so it is narrower than a login key, not harmless. Restricting the key also moved the security boundary into the service program, which had been written for a trusted caller and had to be hardened against hostile input; that story is in <a href="../zc-offload-simulations-home-server/">Offloading R Simulations to a Home Server</a>. A restricted key is only as safe as the service behind it.</p>
 <p>Two settings apply to every key entry: <code>IdentitiesOnly yes</code>, so that SSH offers only the key named for that host, and a comment on each public key naming the machine and the relationship, so that a list of authorized keys can be audited by eye.</p>
 </section>
@@ -606,7 +642,7 @@ subset of an earlier checklist), analysis/configs/gpg-agent.conf.
 <ul>
 <li><strong>Clipboard.</strong> <code>pass -c</code> clears the clipboard after 45 seconds. On Macs signed into the same Apple account, Universal Clipboard can carry a copied password to another device; disable Handoff where that matters.</li>
 <li><strong>GPG agent cache.</strong> A cache lifetime of minutes rather than hours limits how long an unattended, unlocked session can decrypt secrets. A reference <code>gpg-agent.conf</code> is in the post’s <code>analysis/configs/</code> folder.</li>
-<li><strong>Keep a copy of the GPG master key offline.</strong> Recommended practice is an offline backup of the master key, kept apart from every daily-use machine, so that losing all machines at once does not lose the password store; see <a href="../sec-pass-password-manager/">Setting Up pass</a>.</li>
+<li><strong>Keep a copy of the GPG master key offline.</strong> Recommended practice is an offline backup of the master key, kept apart from every daily-use machine, so that losing all machines at once does not lose the password store. The fleet keeps one as an encrypted image on a drive away from the house; see <a href="../sec-pass-password-manager/">Setting Up pass</a>.</li>
 <li><strong>Inspect credential files by structure, not content.</strong> Count lines, list key names, or check file types; never print a token to check it. A printed token is treated as exposed and rotated.</li>
 </ul>
 <p><img src="media/images/ambiance2.jpg" class="img-fluid"></p>
@@ -727,7 +763,7 @@ subset of an earlier checklist), analysis/configs/gpg-agent.conf.
 <section id="why-the-backup-items-exist" class="level2">
 <h2 class="anchored" data-anchor-id="why-the-backup-items-exist">Why the Backup Items Exist</h2>
 <p>Every backup problem found during the first audit was found by reading a log or an exit status by hand, and in every case the information had been sitting there for days. A nightly job silently skipped three folders after they moved; a cloud job had never run at all; and Borg failed for several nights on three machines after the home server received new LAN addresses at a reboot. The scheduler’s own record of each job’s last exit status already showed the failure. Items 14 to 16 make reading that record a routine, and a daily automated version of the same check is the natural next step.</p>
-<p>Items 20 to 24 come from a review of the backups in November 2026, which found the same pattern again. The laptop had gone 21 days without a completed Time Machine backup, unnoticed. Its backups then failed for two separate reasons in turn: a one-minute sleep timer cut them short, and once that was fixed, files under data protection could not be read while the screen was locked. The Google Drive authorizations on both main Macs expired on the same night, and their jobs failed until someone looked. Two of these now raise an alert: Borg sends a notification when a run fails, and a daily check on the laptop sends one when its newest Time Machine backup is more than 26 hours old. The cloud copies still depend on items 20 and 21. The details are in <a href="../sec-three-tier-backup-architecture/">Research Backup Architecture</a>.</p>
+<p>Items 20 to 24 come from a review of the backups in November 2026, which found the same pattern again. The laptop had gone 21 days without a completed Time Machine backup, unnoticed. Its backups then failed for two separate reasons in turn: a one-minute sleep timer cut them short, and once that was fixed, files under data protection could not be read while the screen was locked. The Google Drive authorizations on both main Macs expired on the same night, and their jobs failed until someone looked. Two of these now raise an alert: Borg sends a notification when a run fails, and a daily check on the laptop sends one when its newest Time Machine backup is more than 26 hours old. A third check runs daily on the home server and sends a notification when any machine’s Borg repository has had no new archive for 20 hours. It is the only one of the three that can report a machine that never ran its job, and in November it reported the Linux laptop after it had been switched off over a backup night. The cloud copies still depend on items 20 and 21. The details are in <a href="../sec-three-tier-backup-architecture/">Research Backup Architecture</a>.</p>
 </section>
 </section>
 <section id="things-to-watch-out-for" class="level1">
@@ -765,7 +801,7 @@ subset of an earlier checklist), analysis/configs/gpg-agent.conf.
 <ul>
 <li>The fleet has one operator. The model does not address shared administration, role separation, or onboarding another person.</li>
 <li>Hardware security keys are not used; private keys live on disk, protected by passphrases and full-disk encryption.</li>
-<li>Backup alerting is partial. Failed Borg runs and a stale Time Machine backup raise a notification; the cloud copies are checked by hand, on the audit schedule and on demand.</li>
+<li>Backup alerting is partial. Failed Borg runs, a stale Borg repository, and a stale Time Machine backup raise a notification; the cloud copies are checked by hand, on the audit schedule and on demand.</li>
 <li>The audit checklist is a set of commands rather than a single tested script covering both macOS and Linux.</li>
 </ul>
 </section>
@@ -883,7 +919,7 @@ subset of an earlier checklist), analysis/configs/gpg-agent.conf.
 <p>Items 1, 3, 13, and 14 were run as written on julia (macOS), and items 1 and 15 on zeus (Linux), on 2026-10-01. The authorized-keys listing in item 8 was run on the home server and on zeus on 2026-10-12, and showed the restricted backup and simulation entries; the <code>grep</code> line added to item 8 was not run in exactly that form. The remaining items are the commands used during the first audit, collected here; they have not yet been run end to end as a single pass in this exact form. Item 9 is a manual review of provider settings pages, and item 17 needs the repository variables described in the backup post.</p>
 <p>Items 20 to 24 were added on 2026-11-16. The commands behind items 21 and 23, and the <code>RESULT</code> and <code>tm-staleness</code> lines of item 22, were run in close to this form on the Macs on 2026-11-15 and 2026-11-16; items 20 and 24 and the <code>pmset</code> line were not run in this exact form.</p>
 <hr>
-<p><em>Rendered on 2026-11-16 at 09:00 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sec-multi-laptop-threat-model/analysis/report/index.qmd</em></p>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sec-multi-laptop-threat-model/analysis/report/index.qmd</em></p>
 <!-- ============================================================================
 PRE-PUBLISH QA CHECKLIST
 
@@ -994,7 +1030,8 @@ PRE-PUBLISH QA CHECKLIST
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1003,8 +1040,69 @@ PRE-PUBLISH QA CHECKLIST
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1018,6 +1116,7 @@ PRE-PUBLISH QA CHECKLIST
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1180,44 +1279,54 @@ PRE-PUBLISH QA CHECKLIST
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1315,6 +1424,9 @@ PRE-PUBLISH QA CHECKLIST
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 <footer class="footer">

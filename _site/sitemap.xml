@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/zc-offload-simulations-home-server/index.html</loc>
-    <lastmod>2026-11-16T19:16:15.518Z</lastmod>
+    <lastmod>2026-11-24T01:54:47.795Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/zc-markdown-to-blog-workflow/index.html</loc>
@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/zc-github-actions-workflows/index.html</loc>
-    <lastmod>2026-10-04T17:38:12.070Z</lastmod>
+    <lastmod>2026-11-24T01:57:33.986Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/zc-analysis-profile-walkthrough/index.html</loc>
@@ -54,27 +54,27 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/sh-daily-research-log/index.html</loc>
-    <lastmod>2026-11-16T19:15:35.480Z</lastmod>
+    <lastmod>2026-11-24T01:19:35.916Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-three-tier-backup-architecture/index.html</loc>
-    <lastmod>2026-11-16T23:01:44.074Z</lastmod>
+    <lastmod>2026-11-24T01:52:55.294Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-object-store-research-data/index.html</loc>
-    <lastmod>2026-11-16T22:44:30.820Z</lastmod>
+    <lastmod>2026-11-24T01:52:05.424Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-fleet-hardening-lessons/index.html</loc>
-    <lastmod>2026-11-16T23:01:38.863Z</lastmod>
+    <lastmod>2026-11-24T01:19:24.445Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-dropbox-to-portable-sync/index.html</loc>
-    <lastmod>2026-11-16T23:01:37.022Z</lastmod>
+    <lastmod>2026-11-24T01:19:02.644Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-backup-failure-forensics/index.html</loc>
-    <lastmod>2026-11-16T22:51:08.652Z</lastmod>
+    <lastmod>2026-11-24T01:54:02.260Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/rp-zzvim-r-introduction/index.html</loc>
@@ -114,7 +114,7 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/pub-hosting-quarto-books-netlify/index.html</loc>
-    <lastmod>2026-11-16T23:01:14.762Z</lastmod>
+    <lastmod>2026-11-24T01:20:39.159Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/pp-random-forest/index.html</loc>
@@ -138,7 +138,7 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/cln-aws-ec2-provisioning/index.html</loc>
-    <lastmod>2026-09-13T17:17:35.000Z</lastmod>
+    <lastmod>2026-11-24T01:56:56.762Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/index.html</loc>
@@ -174,7 +174,7 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/pub-open-textbook-guidebook/index.html</loc>
-    <lastmod>2026-09-13T17:17:35.000Z</lastmod>
+    <lastmod>2026-11-24T01:57:50.400Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/pub-statistical-computing-textbook/index.html</loc>
@@ -206,7 +206,7 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-aws-and-pass-secrets/index.html</loc>
-    <lastmod>2026-11-16T23:01:35.362Z</lastmod>
+    <lastmod>2026-11-24T01:20:13.788Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-dropbox-to-portable-sync/docs/migration-decision-worksheet.html</loc>
@@ -214,19 +214,19 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-five-machine-storage/index.html</loc>
-    <lastmod>2026-11-16T22:44:30.818Z</lastmod>
+    <lastmod>2026-11-24T01:53:08.838Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-multi-laptop-threat-model/index.html</loc>
-    <lastmod>2026-11-16T23:01:40.527Z</lastmod>
+    <lastmod>2026-11-24T01:53:37.661Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sec-pass-password-manager/index.html</loc>
-    <lastmod>2026-11-16T23:01:42.195Z</lastmod>
+    <lastmod>2026-11-24T01:19:56.865Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sh-autopush-and-leave-check/index.html</loc>
-    <lastmod>2026-11-12T00:19:08.850Z</lastmod>
+    <lastmod>2026-11-24T01:55:01.507Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/sh-scripts-vs-functions/index.html</loc>
@@ -238,7 +238,7 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/wf-construct-overview-anchor/index.html</loc>
-    <lastmod>2026-09-11T16:47:34.000Z</lastmod>
+    <lastmod>2026-11-24T01:19:52.380Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/wf-linux-mint-on-macbook/index.html</loc>
@@ -246,7 +246,7 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/wf-multi-laptop-dotfiles-bootstrap/index.html</loc>
-    <lastmod>2026-09-13T17:18:16.000Z</lastmod>
+    <lastmod>2026-11-24T01:55:14.488Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/wf-pocket-terminal-ttyd-tailscale/index.html</loc>
@@ -254,7 +254,7 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/wf-voice-copyedit-pipeline/index.html</loc>
-    <lastmod>2026-11-16T19:16:00.977Z</lastmod>
+    <lastmod>2026-11-24T01:52:05.429Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/zc-analysis-initiation-checklist/index.html</loc>
@@ -266,18 +266,22 @@
   </url>
   <url>
     <loc>https://focusonr.org/posts/zc-manuscript-report-elements/index.html</loc>
-    <lastmod>2026-10-04T17:38:12.062Z</lastmod>
+    <lastmod>2026-11-24T01:20:26.618Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/zc-new-student-reading-guide/index.html</loc>
-    <lastmod>2026-11-16T23:02:00.173Z</lastmod>
+    <lastmod>2026-11-24T01:55:42.101Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/zc-quarto-compendium-intro/index.html</loc>
-    <lastmod>2026-11-16T23:02:01.756Z</lastmod>
+    <lastmod>2026-11-24T01:20:06.155Z</lastmod>
   </url>
   <url>
     <loc>https://focusonr.org/posts/zc-tiered-ci-strategy/docs/ci-strategy-tiered-model.html</loc>
     <lastmod>2026-08-27T01:27:26.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://focusonr.org/posts/rp-ai-package-review-checklist/index.html</loc>
+    <lastmod>2026-11-24T01:58:03.081Z</lastmod>
   </url>
 </urlset>

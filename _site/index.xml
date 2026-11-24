@@ -10,7 +10,7 @@
 <atom:link href="https://focusonr.org/index.xml" rel="self" type="application/rss+xml"/>
 <description>Technical articles and explorations in statistical computing, data science, and R programming, written from the working notes of Ronald G. Thomas.
 </description>
-<generator>quarto-1.10.18</generator>
+<generator>quarto-1.11.9</generator>
 <lastBuildDate>Mon, 16 Nov 2026 08:00:00 GMT</lastBuildDate>
 <item>
   <title>Finding Why a Backup Fails: Correlating Logs Across Sleep, Locks, and Networks</title>
@@ -776,7 +776,8 @@ font-style: inherit;">\</span></span>
 </section>
 <section id="case-5-the-cloud-copies" class="level1">
 <h1>Case 5: The Cloud Copies</h1>
-<p>The same review found the nightly cloud copies failing for reasons unrelated to Time Machine but identical in one respect: nobody was told. Over one week the Google Drive jobs on the two main Macs failed on a per-minute query quota, a lapsed login, a night when neither Mac could resolve Google’s hosts at 02:00, and finally authorizations that stopped working on both Macs on the same night. Each failure was recorded in the job’s log and in launchd’s exit status. The details and fixes are in <a href="../sec-three-tier-backup-architecture/">Research Backup Architecture</a>; the cause of the simultaneous authorization loss is still unknown.</p>
+<p>The same review found the nightly cloud copies failing for reasons unrelated to Time Machine but identical in one respect: nobody was told. Over one week the Google Drive jobs on the two main Macs failed on a per-minute query quota, a lapsed login, a night when neither Mac could resolve Google’s hosts at 02:00, and finally authorizations that stopped working on both Macs on the same night. Each failure was recorded in the job’s log and in launchd’s exit status. The details and fixes are in <a href="../sec-three-tier-backup-architecture/">Research Backup Architecture</a>; the cause of the simultaneous authorization loss was unknown when this was written.</p>
+<p><em>Updated 2026-11-23: a later failure, eight nights after a re-authorization, fits the most likely cause, which is inferred rather than confirmed: the Google API client the copies use is in Testing status, and Google expires a Testing client’s refresh tokens after seven days. Until the client is published, the Drive authorizations have to be renewed weekly.</em></p>
 </section>
 <section id="the-control-that-covers-all-of-them" class="level1">
 <h1>The Control That Covers All of Them</h1>
@@ -817,7 +818,7 @@ font-style: inherit;">\</span></span>
 <li>The correlation used a single day of data from one laptop on one network, and the base-rate question was answered by mechanism, not by a statistical test.</li>
 <li>That the laptop stayed locked all night during the confirming run is inferred, not observed.</li>
 <li>The staleness alert has run on schedule, but no backup has been stale since it was installed, so a delivered notification has not yet been observed.</li>
-<li>The server’s two-adapter problem remains, and the cause of the cloud authorization loss is unknown.</li>
+<li>The server’s two-adapter problem remains (still true on 2026-11-23), and the cause of the cloud authorization loss is inferred, not confirmed (see Case 5).</li>
 <li>No restore from the new backup image has been tested yet.</li>
 </ul>
 </section>
@@ -873,7 +874,7 @@ font-style: inherit;">\</span></span>
 <p><strong>Session information:</strong></p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
-<pre><code>R version 4.6.0 (2026-04-24)
+<pre><code>R version 4.6.2 (2026-10-29)
 Platform: aarch64-apple-darwin23
 Running under: macOS Tahoe 26.6.2
 
@@ -891,14 +892,14 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 loaded via a namespace (and not attached):
- [1] htmlwidgets_1.6.4 compiler_4.6.0    fastmap_1.2.0     cli_3.6.6        
- [5] tools_4.6.0       htmltools_0.5.9   parallel_4.6.0    otel_0.2.0       
+ [1] htmlwidgets_1.6.4 compiler_4.6.2    fastmap_1.2.0     cli_3.6.6        
+ [5] tools_4.6.2       htmltools_0.5.9   parallel_4.6.2    otel_0.2.0       
  [9] yaml_2.3.12       rmarkdown_2.31    knitr_1.51        jsonlite_2.0.0   
 [13] xfun_0.62         digest_0.6.39     rlang_1.2.0       evaluate_1.0.5   </code></pre>
 </div>
 </div>
 <hr>
-<p><em>Rendered on 2026-11-16 at 09:39 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sec-backup-failure-forensics/analysis/report/index.qmd</em></p>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sec-backup-failure-forensics/analysis/report/index.qmd</em></p>
 <!-- ============================================================================
 PRE-PUBLISH QA CHECKLIST
 
@@ -955,7 +956,7 @@ PRE-PUBLISH QA CHECKLIST
   <category>troubleshooting</category>
   <guid>https://focusonr.org/posts/sec-backup-failure-forensics/</guid>
   <pubDate>Mon, 16 Nov 2026 08:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/sec-backup-failure-forensics/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/sec-backup-failure-forensics/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Two Git Guardrails: Auto-Push on Commit and a Check on the Way Out</title>
@@ -2705,7 +2706,8 @@ font-style: inherit;">source</span> ~/.config/zsh/git-leave-check.zsh</span></co
 <section id="things-to-watch-out-for" class="level1">
 <h1>Things to Watch Out For</h1>
 <ol type="1">
-<li><p><strong>Silent push failures.</strong> A background push that is rejected (most often because another machine pushed first) leaves no trace in the terminal. Check the log when a remote looks stale, or set <code>GIT_AUTOPUSH_SYNC=1</code> while diagnosing.</p></li>
+<li><p><strong>Silent push failures.</strong> A background push that is rejected (most often because another machine pushed first) leaves no trace in the terminal. Check the log when a remote looks stale, or set <code>GIT_AUTOPUSH_SYNC=1</code> while diagnosing.</p>
+<p><em>Updated 2026-11-23: the hook now also raises a desktop notification when a push is rejected because the local branch is behind its upstream. It was added after a machine left idle for two months was used for an hour in a clone dozens of commits behind. Other failures still go only to the log, and nothing pulls automatically, so an idle machine drifts until it is pulled.</em></p></li>
 <li><p><strong>‘Everything up-to-date’ after a commit.</strong> A manual <code>git push</code> right after committing usually reports nothing to do, because the background push has already finished. That message is correct, not a sign of failure.</p></li>
 <li><p><strong>Held commits leak.</strong> As above, a commit made with <code>GIT_AUTOPUSH=0</code> is pushed by the next unflagged commit on the same branch.</p></li>
 <li><p><strong>Ignore rules with a slash are anchored.</strong> The natural repair for the incident was a <code>.gitignore</code> line reading <code>.claude/settings.local.json</code>. It ignores only the file at the repository root. A pattern containing a slash anywhere but the end is relative to the <code>.gitignore</code> that contains it; to match at any depth, write <code>**/.claude/settings.local.json</code>. Confirm with <code>git check-ignore -v &lt;path&gt;</code>.</p></li>
@@ -2812,7 +2814,7 @@ font-style: inherit;">source</span> ~/.config/zsh/git-leave-check.zsh</span></co
 <p>The code listings in this post are copies of these files.</p>
 <p><strong>AI involvement.</strong> The hook code, the test harnesses, and the first draft of this post were produced with Claude Code (Anthropic), working from my existing dotfiles hooks and from an incident it helped diagnose. The tests described above were run in that session. The decision to retire the sweep, the design constraints (tracked files only, no prompts outside interactive terminals), and editorial judgment over the final text are mine.</p>
 <hr>
-<p><em>Rendered on 2026-11-11 at 16:19 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sh-autopush-and-leave-check/analysis/report/index.qmd</em></p>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sh-autopush-and-leave-check/analysis/report/index.qmd</em></p>
 </section>
 <section id="lets-connect" class="level1">
 <h1>Let’s Connect</h1>
@@ -2843,7 +2845,7 @@ font-style: inherit;">source</span> ~/.config/zsh/git-leave-check.zsh</span></co
   <category>dotfiles</category>
   <guid>https://focusonr.org/posts/sh-autopush-and-leave-check/</guid>
   <pubDate>Wed, 11 Nov 2026 08:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/sh-autopush-and-leave-check/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/sh-autopush-and-leave-check/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Offloading R Simulations to a Home Server</title>
@@ -3502,6 +3504,7 @@ mem@fast = 24
 cores@small = 3
 mem@small = 12</code></pre>
 <p>The per-host sizes are not a luxury. A cap larger than the machine fails: a job asking for 8 CPUs on a 4-thread host does not start.</p>
+<p><em>Updated 2026-11-23: the faster ultrabook is now the default host on every workstation, and the older server is the fallback. Two further kinds of host were added after this post was drafted: the Macs themselves, running jobs in Docker Desktop, and SDSC’s Expanse cluster, through SLURM and Singularity instead of task-spooler and Podman. Since late October 2026 Expanse has been reachable only through its web portal’s browser shell, so <code>simrun</code> cannot yet drive it; jobs there are submitted by hand.</em></p>
 <section id="choosing-between-hosts" class="level2">
 <h2 class="anchored" data-anchor-id="choosing-between-hosts">Choosing between hosts</h2>
 <p>Specifications did not settle which host to prefer, so we measured: a fixed amount of single-threaded numerical work (1,200 regression fits on generated data), timed inside R, two repetitions per setting, BLAS pinned to one thread so that the core count alone sets the parallelism. The two hosts were a 2016 laptop (2 cores, 4 threads) and a 2023 ultrabook (10 cores, 12 threads). Seconds for the whole run:</p>
@@ -3776,7 +3779,7 @@ mem@small = 12</code></pre>
 <p><strong>AI involvement.</strong> The scripts and this draft were written with an AI coding assistant (Claude Code) in an interactive session. Design decisions (rootless containers on a backup host, data kept on the server, results in a separate folder, phone notification, dropping the progress bar, building versus shipping images) were the author’s, as was the review of every claim against the running system.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
-<pre><code>R version 4.6.0 (2026-04-24)
+<pre><code>R version 4.6.2 (2026-10-29)
 Platform: aarch64-apple-darwin23
 Running under: macOS Tahoe 26.6.2
 
@@ -3794,14 +3797,14 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 loaded via a namespace (and not attached):
- [1] htmlwidgets_1.6.4 compiler_4.6.0    fastmap_1.2.0     cli_3.6.6        
- [5] tools_4.6.0       htmltools_0.5.9   parallel_4.6.0    otel_0.2.0       
+ [1] htmlwidgets_1.6.4 compiler_4.6.2    fastmap_1.2.0     cli_3.6.6        
+ [5] tools_4.6.2       htmltools_0.5.9   parallel_4.6.2    otel_0.2.0       
  [9] yaml_2.3.12       rmarkdown_2.31    knitr_1.51        jsonlite_2.0.0   
 [13] xfun_0.62         digest_0.6.39     rlang_1.2.0       evaluate_1.0.5   </code></pre>
 </div>
 </div>
 <hr>
-<p><em>Rendered on 2026-10-15 at 12:31 PDT.</em><br> <em>Source: ~/prj/ryyblog/posts/zc-offload-simulations-home-server/analysis/report/index.qmd</em></p>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/ryyblog/posts/zc-offload-simulations-home-server/analysis/report/index.qmd</em></p>
 <hr>
 </section>
 <section id="lets-connect" class="level1">
@@ -3840,7 +3843,7 @@ loaded via a namespace (and not attached):
   <category>home-server</category>
   <guid>https://focusonr.org/posts/zc-offload-simulations-home-server/</guid>
   <pubDate>Sun, 04 Oct 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/zc-offload-simulations-home-server/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/zc-offload-simulations-home-server/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Running the Quarterly Security Audit for the First Time: What Actually Broke</title>
@@ -3894,6 +3897,19 @@ Note
 </div>
 <div class="callout-body-container callout-body">
 <p>Part 8 of the security series; start with <a href="../sec-multi-laptop-threat-model/">Security Foundations for a Multi-Machine Research Fleet</a> for the overview.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Updated 2026-11-23
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This post records the audit of September 2026 as it happened. Two things it describes have changed since. Borg clients now reach the home server over the LAN first and fall back to Tailscale only if the LAN check fails (finding 10), after Tailscale failing to start on two Macs stopped their backups for weeks in October. And failures no longer depend on someone looking: a failed Borg run sends a phone notification, the home server reports any machine whose repository has had no new archive for 20 hours, and the Time Machine laptop reports a stale backup. The cloud copies are still checked by hand.</p>
 </div>
 </div>
 <p>The findings are told in the order they surfaced, each as a short account of what was checked, what broke, how it was found, and what changed. The lasting practice behind each one is described in depth in the post that owns the topic, and each finding links there.</p>
@@ -4056,7 +4072,7 @@ font-style: inherit;">$?</span></span></code></pre></div></div>
 <h2 class="anchored" data-anchor-id="an-address-the-router-chose">10. An address the router chose</h2>
 <p><strong>Checked:</strong> a general status check of the Macs’ scheduled jobs, a few days after the audit.</p>
 <p><strong>Broke:</strong> the home server had been restarted for routine work and the home router gave it new addresses. athena and joe still reached it by the old one, so their nightly Borg backups timed out and failed for three nights, while each scheduler recorded the failure the whole time. The first fix changed the address in the general SSH configuration and the backups still failed: the Borg script deliberately uses its own SSH configuration file, so that only the restricted backup key is offered, and the address lived there too. A day later, a check that also covered the Linux machines found that zeus had been failing the same way for four nights. The first status check had looked only at the Macs.</p>
-<p><strong>Changed:</strong> every Borg client now reaches the home server by its Tailscale address, which does not change, as julia already did. The new address was trusted only after confirming the server’s host key matched the one recorded for the old address. The networking practice is in <a href="../sec-five-machine-storage/">part 6</a>; the backup side is in <a href="../sec-three-tier-backup-architecture/">part 5</a>.</p>
+<p><strong>Changed:</strong> every Borg client was moved to the home server’s Tailscale address, which does not change, as julia already did. (Since November the clients try the server on the LAN first and fall back to Tailscale, so that a stopped Tailscale client does not stop the backup either.) The new address was trusted only after confirming the server’s host key matched the one recorded for the old address. The networking practice is in <a href="../sec-five-machine-storage/">part 6</a>; the backup side is in <a href="../sec-three-tier-backup-architecture/">part 5</a>.</p>
 <p>The checks themselves were one line per platform:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
 background-color: null;
@@ -4093,7 +4109,7 @@ font-style: inherit;">-p</span> Result,ExecMainStatus borg-backup.service</span>
 <h2 class="anchored" data-anchor-id="archives-that-never-expired">12. Archives that never expired</h2>
 <p><strong>Checked:</strong> how much space the Borg repositories used, and why.</p>
 <p><strong>Broke:</strong> nothing had ever pruned an archive. Every repository grew without limit.</p>
-<p><strong>Changed:</strong> a retention policy (two weeks of dailies, two months of weeklies, a year of monthlies, three years of yearlies) is now applied by hand each quarter. Automating it would require each repository’s passphrase on the machine that stores it, which is exactly what the design prevents: the storage host can append but cannot decrypt. The manual step is the design working, not a gap in it (<a href="../sec-three-tier-backup-architecture/">part 5</a>).</p>
+<p><strong>Changed:</strong> a retention policy (two weeks of dailies, two months of weeklies, a year of monthlies, three years of yearlies) was adopted, to be applied by hand each quarter as part of the audit. Automating it would require each repository’s passphrase on the machine that stores it, which is exactly what the design prevents: the storage host can append but cannot decrypt. The manual step is the design working, not a gap in it (<a href="../sec-three-tier-backup-architecture/">part 5</a>).</p>
 </section>
 <section id="a-second-service-and-no-firewall" class="level2">
 <h2 class="anchored" data-anchor-id="a-second-service-and-no-firewall">13. A second service and no firewall</h2>
@@ -4173,7 +4189,7 @@ font-style: inherit;">-p</span> Result,ExecMainStatus borg-backup.service</span>
 <li>The audit checked the architecture this series describes. It was not a penetration test and does not claim to have found every gap.</li>
 <li>Several findings came from incidents observed directly, not from a systematic check, so there is no guarantee every instance of those problems has been found.</li>
 <li>The reinstall runbook has been exercised on one machine.</li>
-<li>Every failure here was found by a person looking. Until an automated check exists, the backups are only as verified as the last time someone read their status.</li>
+<li>Every failure here was found by a person looking. Automated checks for Borg and Time Machine followed in October and November (see the note at the top); the cloud copies are still only as verified as the last time someone read their status.</li>
 </ul>
 </section>
 <section id="opportunities-for-improvement" class="level2">
@@ -4255,7 +4271,7 @@ font-style: inherit;">-p</span> Result,ExecMainStatus borg-backup.service</span>
   <category>linux</category>
   <guid>https://focusonr.org/posts/sec-fleet-hardening-lessons/</guid>
   <pubDate>Sun, 27 Sep 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/sec-fleet-hardening-lessons/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/sec-fleet-hardening-lessons/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>A Home Server for a Five-Machine Research Fleet</title>
@@ -4299,6 +4315,25 @@ AUTHOR NOTES
 </figure>
 </div>
 <p><em>A retired laptop at the center of the fleet: always awake, closed by default, and holding backups it cannot read.</em></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Updated 2026-11-23
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Changes since the last revision, made in the body below:</p>
+<ul>
+<li><strong>Addressing.</strong> The Borg clients now try the server’s LAN name first and fall back to its Tailscale address, after Tailscale failing to start on two Macs stopped their backups for weeks.</li>
+<li><strong>Append-only.</strong> Borg’s append-only mode does not refuse a client’s deletion; it makes it reversible. The server’s root-owned nightly snapshots of the repositories are now described.</li>
+<li><strong>Monitoring.</strong> The server runs a daily check that every client repository has a recent archive.</li>
+<li><strong>Roles.</strong> <code>/srv/data</code> now holds the simulation data store rather than a fetch-only research data area, and the faster Linux laptop is the default simulation host.</li>
+</ul>
+</div>
+</div>
 <section id="introduction" class="level1">
 <h1>Introduction</h1>
 <p>Five machines are enough to need a center. This post describes the one in our fleet: a 2016 MacBook Pro, retired from daily use, running Linux Mint, and serving the other four machines as their backup destination and as a home for the few things that must not leave the house.</p>
@@ -4331,7 +4366,7 @@ Note
 <ul>
 <li>Document the server’s roles and, as importantly, what it does not do.</li>
 <li>Show how a laptop is made to behave like a server: no sleep on lid close, no suspend, full-disk encryption.</li>
-<li>Explain why scripted connections use Tailscale addresses and only the Time Machine share uses the LAN.</li>
+<li>Explain how clients reach the server: the backups by its LAN name with Tailscale as the fallback, the simulation client by Tailscale, and the Time Machine share by the LAN alone.</li>
 <li>Give the firewall policy, the external SSD setup, and the Samba share configuration as trimmed, real excerpts.</li>
 <li>Record the failures, each of which produced a rule worth keeping.</li>
 </ul>
@@ -4366,12 +4401,12 @@ Note
 <td>any machine</td>
 </tr>
 <tr class="even">
-<td>Research data area</td>
-<td>plain directory under <code>/srv/data</code>, fetched, not synced</td>
-<td>any machine</td>
+<td>Simulation data store</td>
+<td><code>/srv/data/prj</code>, owned by the simulation account, filled by the clients</td>
+<td>julia, athena, joe</td>
 </tr>
 <tr class="odd">
-<td>Simulation host (one of two)</td>
+<td>Simulation host (the slower of two; zeus is the default)</td>
 <td>rootless Podman containers and a one-at-a-time job queue; see <a href="../zc-offload-simulations-home-server/">Offloading R Simulations to a Home Server</a></td>
 <td>julia, athena, joe</td>
 </tr>
@@ -4528,11 +4563,11 @@ font-style: inherit;">--system</span></span></code></pre></div></div>
 </section>
 <section id="addressing-tailscale-for-scripts-the-lan-for-samba" class="level1">
 <h1>Addressing: Tailscale for Scripts, the LAN for Samba</h1>
-<p>Every scripted connection to mercury uses its Tailscale address. Only Time Machine, through Samba, uses the LAN. (The simulation client was briefly an exception: on two of the Macs it defaulted to the server’s <code>.local</code> multicast name. That name depends on multicast DNS, which failed on the first lookup after a quiet period on both Macs tested (then worked), so all three Macs now default to the Tailscale alias, and the <code>.local</code> aliases are used only when typed. The cost is that submitting a job needs Tailscale running even at home.)</p>
+<p>For two months every scripted connection to mercury used its Tailscale address, and only Time Machine, through Samba, used the LAN. Since November the Borg clients try the server’s LAN name first and use the Tailscale address only when the LAN path does not answer within a few seconds; the reasons are below. (The simulation client was briefly an exception: on two of the Macs it defaulted to the server’s <code>.local</code> multicast name. That name depends on multicast DNS, which failed on the first lookup after a quiet period on both Macs tested (then worked), so all three Macs now default to the Tailscale alias, and the <code>.local</code> aliases are used only when typed. The cost is that submitting a job needs Tailscale running even at home.)</p>
 <p>The reason is a failure. mercury originally appeared in each client’s SSH configuration under its LAN address, which the home router assigns by DHCP. After a reboot in late September 2026 the router handed mercury new addresses. Nothing announced the change: the Borg jobs on athena, joe, and zeus simply timed out every night until a status check found them. julia was unaffected because its configuration already used the Tailscale address, which does not change when the LAN does.</p>
 <p>The fix had a second lesson in it. Each client names the server in two places: the general <code>~/.ssh/config</code>, and a separate SSH config that the Borg script passes with <code>ssh -F</code> so that only the restricted backup key is offered. Correcting the first file left the backups failing; only correcting the second fixed them. The client side is described in the backup post; on this side, the rule is simple:</p>
 <ul>
-<li>Scripts address the server by its Tailscale address (or its Tailscale name), never by a DHCP-assigned LAN address.</li>
+<li>Scripts never depend on a DHCP-assigned LAN address alone. The first remedy was the Tailscale address; that moved the dependency to Tailscale, which on two Macs later failed to start at login and stopped their backups for more than two weeks. The backup’s SSH configuration now tests the server’s LAN name and falls back to the Tailscale address, so either path can fail without stopping it.</li>
 <li>Services that must be reached over the LAN, here the Samba share, should have their LAN address reserved in the router, so that a reboot cannot move them.</li>
 <li>When the address of a machine changes, search every client for every file that names it before declaring the fix done.</li>
 </ul>
@@ -4618,7 +4653,8 @@ font-style: inherit;">no</span></span></code></pre></div></div>
   --restrict-to-repository /srv/backup/athena",restrict ssh-ed25519 ...</code></pre>
 <p>(Shown wrapped; in the file it is one line per key.) The effect:</p>
 <ul>
-<li>A client key cannot open a shell, read another machine’s repository, or delete existing archives. The worst an attacker holding one key can do is add data to that one repository.</li>
+<li>A client key cannot open a shell or reach another machine’s repository. Append-only mode does not stop it deleting its own archives: the deletion is recorded and the data kept, so it can be rolled back, but it is not refused.</li>
+<li>So the server also keeps snapshots. At 03:30, after every client has finished, a root timer writes a dated copy of all repositories into a directory only root can read, with hard links so that unchanged files cost no space; two weeks of dailies and earlier Sundays are kept. No client credential reaches it. The snapshots share the server’s disk, so they protect against a compromised client, not against losing the server.</li>
 <li>Because access is append-only, clients cannot prune. Pruning runs quarterly and by hand, with the passphrase typed at the time, because the server holding the repositories never holds their passphrases. The policy and its reasoning are in <a href="../sec-three-tier-backup-architecture/">Research Backup Architecture</a>.</li>
 <li>The repositories live on the internal SSD, not on the external Time Machine disk, so the two backup tiers do not share a device.</li>
 </ul>
@@ -4842,7 +4878,7 @@ font-style: inherit;">   interfaces </span><span class="ot" style="color: #003B4
 background-color: null;
 font-style: inherit;">=</span><span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;"> lo wlp2s0 wlx9cefd5fb70dd</span></span>
+font-style: inherit;"> lo &lt;internal-wifi&gt; &lt;usb-wifi&gt;</span></span>
 <span id="cb12-3"><span class="dt" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">   bind interfaces only </span><span class="ot" style="color: #003B4F;
@@ -4897,7 +4933,7 @@ font-style: inherit;">':445 '</span></span></code></pre></div></div>
 <h1>Research Data and Git Remotes of Last Resort</h1>
 <p>Two smaller roles round out the server.</p>
 <p><code>/srv/git</code> holds bare repositories for work that must never have a GitHub remote, such as repositories holding subject-level clinical data. A clone over SSH (<code>git clone mercury:/srv/git/&lt;name&gt;.git</code>) gives them an off-machine copy without a third party.</p>
-<p><code>/srv/data</code> holds research data that is not in git. Clients fetch from it; they do not each keep a synchronized, mutable copy, which is the model that produced dozens of conflict copies under Dropbox. One practical warning from seeding it: macOS ships <code>openrsync</code> as <code>rsync</code>, and during the migration it twice exited with status 0 while silently omitting thousands of files. Seed with a <code>tar</code> stream, or install GNU rsync, and count files on both sides afterward.</p>
+<p><code>/srv/data</code> was designed to hold research data that is not in git, for clients to fetch from rather than each keep a synchronized, mutable copy, the model that produced dozens of conflict copies under Dropbox. In practice no client fetches from it: projects carry their data in their own folders, and since October <code>/srv/data</code> holds the simulation data store, owned by the simulation account and filled by the clients when they send a project’s data for a job. One practical warning from seeding it: macOS ships <code>openrsync</code> as <code>rsync</code>, and during the migration it twice exited with status 0 while silently omitting thousands of files. Seed with a <code>tar</code> stream, or install GNU rsync, and count files on both sides afterward.</p>
 <p>Whether this directory should become an S3-compatible object store, with content hashes and versioning, is argued in <a href="../sec-object-store-research-data/">Object Storage for Research Data</a>. Every lesson in this post (stable addressing, a firewall first, waiting for the network at boot, checking real listening sockets) would apply to that service unchanged.</p>
 </section>
 <section id="verification" class="level1">
@@ -4993,7 +5029,7 @@ font-style: inherit;"># expected: a borg usage message, not a shell</span></span
 <section id="things-to-watch-out-for" class="level1">
 <h1>Things to Watch Out For</h1>
 <ol type="1">
-<li><strong>DHCP addresses move.</strong> Address the server by its Tailscale address in scripts, and reserve LAN addresses for LAN services.</li>
+<li><strong>DHCP addresses move, and overlays can stop.</strong> Give scripts a LAN name with an overlay fallback, and reserve LAN addresses for LAN services.</li>
 <li><strong>Server names live in more than one file.</strong> A restricted-key setup has its own SSH config; search every client for every file that names the server.</li>
 <li><strong>A status check must cover every machine.</strong> The first check after the address change looked only at the Macs; zeus’s backups had been failing just as long and were found a day later.</li>
 <li><strong><code>bind interfaces only</code> plus a late network means loopback only.</strong> Order Samba after <code>network-online.target</code> and verify with <code>ss</code>.</li>
@@ -5012,7 +5048,7 @@ font-style: inherit;"># expected: a borg usage message, not a shell</span></span
 <h2 class="anchored" data-anchor-id="lessons-learned">Lessons Learned</h2>
 <ul>
 <li><strong>The failures were silent.</strong> Borg timed out, Samba listened on loopback, and nothing reported either. Each was found by reading a log or checking a socket, not by an alert.</li>
-<li><strong>Stable names beat convenient ones.</strong> The LAN address was easy to type and wrong a week later; the Tailscale address has not changed.</li>
+<li><strong>Stable names beat convenient ones, and two paths beat one.</strong> The LAN address was easy to type and wrong a week later; the Tailscale address has not changed, but Tailscale itself can be down. A LAN name with a Tailscale fallback survives either failure.</li>
 <li><strong>Defense in depth is cheap here.</strong> The firewall, Samba’s <code>hosts allow</code>, a separate Samba password, and client-side encryption each cover a mistake in the others.</li>
 <li><strong>Experiments on a backup target need an exit.</strong> HFS+ was a reasonable hypothesis, tested, and abandoned the first time it could not be verified.</li>
 <li><strong>A server that cannot read what it stores is a smaller target, for confidentiality.</strong> Holding encrypted repositories without their passphrases keeps a compromise of mercury from becoming a compromise of every machine’s data. It does not protect availability: Borg’s append-only mode is enforced by the restricted keys, not by file permissions, so code running as the account that owns the repositories could delete the backups even though it could not read them. Simulation jobs originally ran as that account, which made the server’s second role a route to its first. They now run as a separate unprivileged account (described in <a href="../zc-offload-simulations-home-server/">Offloading R Simulations to a Home Server</a>), whose file permissions give it no access to the repositories.</li>
@@ -5026,7 +5062,7 @@ font-style: inherit;"># expected: a borg usage message, not a shell</span></span
 <li>Remote unlock very probably does not work until a wired adapter is attached, so any reboot needs someone at the server.</li>
 <li>The server’s own <code>/etc</code>, including the LUKS and remote-unlock configuration, is not in any backup.</li>
 <li>The Time Machine share is treated as a convenience tier. athena’s research data also exists in Borg and in its cloud copies; the share itself has no second copy.</li>
-<li>There is no automated alerting on the server’s services; the verification list above is run by hand. Alerts now exist for failed Borg runs and for a stale Time Machine backup, but both are sent from the clients.</li>
+<li>There is no automated alerting on the server’s services; the verification list above is run by hand. Alerts exist for failed Borg runs and a stale Time Machine backup, sent from the clients, and the server checks daily that every client repository has a recent archive. Nothing checks the server itself from outside.</li>
 <li>Simulation jobs run as a dedicated account, <code>simrun</code>, with no <code>sudo</code> and no access to the backup repositories, in rootless containers under that account. A job can still fill the disk or keep the CPU busy, so a runaway job affects availability, and <code>simrun</code> owns the simulation data store. Mercury remains the slower of the two simulation hosts, with four threads.</li>
 </ul>
 </section>
@@ -5047,9 +5083,9 @@ font-style: inherit;"># expected: a borg usage message, not a shell</span></span
 <p>A home server for a small fleet does not need to be new or fast. It needs to stay awake, keep a stable address, refuse everything it was not asked to accept, and fail loudly enough to be noticed. The old MacBook Pro does the first three well. The fourth is still done by reading logs, which is the reason the series keeps returning to monitoring.</p>
 <p>Takeaways:</p>
 <ul>
-<li>Address servers by a stable overlay name (Tailscale), not by a DHCP-assigned LAN address.</li>
+<li>Address servers by a LAN name with a stable overlay fallback (Tailscale), never by a DHCP-assigned LAN address alone.</li>
 <li>Start with a default-deny firewall and open each service deliberately, then restrict it again at the service.</li>
-<li>Store backups the server cannot decrypt, through keys that can only append.</li>
+<li>Store backups the server cannot decrypt, through append-only keys, and keep root-owned snapshots that no client key can reach.</li>
 <li>For Samba on Linux: ext4, a mountpoint guard, <code>nofail</code>, TRIM via udev, and a boot ordering dependency on the network.</li>
 <li>After every reboot, check what is actually listening, not what the configuration intends.</li>
 </ul>
@@ -5088,7 +5124,7 @@ font-style: inherit;"># expected: a borg usage message, not a shell</span></span
 <p><strong>Session information:</strong></p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
-<pre><code>R version 4.6.0 (2026-04-24)
+<pre><code>R version 4.6.2 (2026-10-29)
 Platform: aarch64-apple-darwin23
 Running under: macOS Tahoe 26.6.2
 
@@ -5106,14 +5142,14 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 loaded via a namespace (and not attached):
- [1] htmlwidgets_1.6.4 compiler_4.6.0    fastmap_1.2.0     cli_3.6.6        
- [5] tools_4.6.0       htmltools_0.5.9   parallel_4.6.0    otel_0.2.0       
+ [1] htmlwidgets_1.6.4 compiler_4.6.2    fastmap_1.2.0     cli_3.6.6        
+ [5] tools_4.6.2       htmltools_0.5.9   parallel_4.6.2    otel_0.2.0       
  [9] yaml_2.3.12       rmarkdown_2.31    knitr_1.51        jsonlite_2.0.0   
 [13] xfun_0.62         digest_0.6.39     rlang_1.2.0       evaluate_1.0.5   </code></pre>
 </div>
 </div>
 <hr>
-<p><em>Rendered on 2026-11-16 at 08:57 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sec-five-machine-storage/analysis/report/index.qmd</em></p>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/web/ryyblog/posts/sec-five-machine-storage/analysis/report/index.qmd</em></p>
 </section>
 <section id="lets-connect" class="level1">
 <h1>Let’s Connect</h1>
@@ -5143,7 +5179,7 @@ loaded via a namespace (and not attached):
   <category>samba</category>
   <guid>https://focusonr.org/posts/sec-five-machine-storage/</guid>
   <pubDate>Fri, 11 Sep 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/sec-five-machine-storage/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/sec-five-machine-storage/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Object Storage for Research Data: The Layer Git Cannot Hold</title>
@@ -5267,14 +5303,15 @@ Note
 </section>
 <section id="when-a-store-earns-its-keep" class="level1">
 <h1>When a Store Earns Its Keep</h1>
-<p>The fleet described in this series does not run an object store. Research data that is too large or too restricted for git lives in a plain directory on <a href="../sec-five-machine-storage/">the home server</a>, and workstations fetch from it. Code is in git; working copies of projects are protected by Borg, cloud copies, and Time Machine.</p>
+<p><em>Updated 2026-11-23: the store has still not been built, and the fetch-only data directory described in the first version of this section did not stay in use. The paragraph below now describes what the fleet actually does.</em></p>
+<p>The fleet described in this series does not run an object store. Research data travels with each project, in the project’s own folder on each workstation, and is protected with it by Borg and the cloud copies. The plain data directory on <a href="../sec-five-machine-storage/">the home server</a>, first meant as a source that workstations fetch from, now holds only the data that simulation jobs read there, sent from a workstation for each job. Code is in git.</p>
 <p>That arrangement is adequate while one person produces and consumes each dataset. It has none of the properties argued for here: no versioning, no write-once enforcement, and no read-only identity that a collaborator could be given. The manifest pattern below does not need a store to be useful; it was tested against a plain directory exposed as an rclone remote, and it adds verification and provenance there too. What a store adds is enforcement on the server side.</p>
 <p>The deployment is justified when any of the following becomes true:</p>
 <ul>
 <li><strong>A second analyst needs the canonical dataset.</strong> At that point ‘everyone agrees not to overwrite it’ stops being a control.</li>
 <li><strong>A data use agreement requires revocable access</strong> or audited custody that copies on laptops cannot provide.</li>
 <li><strong>A result must be defended later</strong> by showing the exact input bytes, which needs both the manifest’s hash and a store that cannot destroy the version it names.</li>
-<li><strong>Datasets outgrow the plain directory’s informal discipline</strong>: many versions, several projects reading the same extract, or derived data expensive enough to publish rather than regenerate.</li>
+<li><strong>Datasets outgrow the current informal discipline</strong>: many versions, several projects reading the same extract, or derived data expensive enough to publish rather than regenerate.</li>
 </ul>
 <p>Until then, adopting the manifest and the read-through helper costs an afternoon and moves nothing.</p>
 </section>
@@ -8647,7 +8684,7 @@ font-style: inherit;">}</span></span></code></pre></div></div>
 <p>The walkthrough yields an authenticated, lock-enforcing store on a loopback interface. Moving it onto <a href="../sec-five-machine-storage/">the home server</a> is not tested, but the services already running there (Borg repositories, a Samba Time Machine share, a default-deny firewall) set the conditions it would have to meet. Each item below is a practice established for those services and transferred by analogy.</p>
 <ul>
 <li><strong>Run it under the service manager and make it wait for the network.</strong> The <code>-ip=127.0.0.1</code> from Step 2 must change, and any service bound to a specific interface inherits a failure the Samba share on that server exhibited: started before its adapter had an address, it listened only on loopback and never retried, while every status check said it was running. A systemd unit for the store should declare <code>Wants=network-online.target</code> and <code>After=network-online.target</code>, and a post-reboot check should confirm what the port actually listens on (<code>ss -tln</code>), not merely that the process exists. The home-server post covers this in detail.</li>
-<li><strong>Address it by its Tailscale address.</strong> The fleet’s scripts reach the server by its Tailscale address, because its LAN address can change at a reboot; when it did, clients that named the old address failed quietly for several nights (<a href="../sec-three-tier-backup-architecture/">the backup post</a> tells that story). An <code>endpoint=</code> in <code>rclone.conf</code> is exactly such a hardcoded address. The same choice covers access from campus or travel without any port forwarding.</li>
+<li><strong>Do not hardcode a LAN address.</strong> The server’s LAN address can change at a reboot; when it did, clients that named the old address failed quietly for several nights (<a href="../sec-three-tier-backup-architecture/">the backup post</a> tells that story). An <code>endpoint=</code> in <code>rclone.conf</code> is exactly such a hardcoded address. The Tailscale address does not move and covers access from campus or travel without port forwarding, but Tailscale itself can fail to start, which later stopped two Macs’ backups for weeks. The fleet’s backups now try the server’s LAN name first and fall back to Tailscale; a store endpoint would need the same two paths.</li>
 <li><strong>Firewall first.</strong> The server denies incoming connections by default, trusts the Tailscale interface, and admits specific ports from the LAN only. The S3 port should join that list deliberately, before the store leaves loopback.</li>
 <li><strong>Credentials in <code>pass</code>, one identity per role.</strong> The publisher identity lives on one workstation; every other machine gets a read-only identity. This mirrors the restricted backup keys that limit each Borg client to its own repository.</li>
 <li><strong>A retention policy you have thought about.</strong> Compliance mode plus a careless default fills a disk with undeletable versions of a file someone regenerates nightly.</li>
@@ -8768,7 +8805,7 @@ font-style: inherit;">}</span></span></code></pre></div></div>
 <p><strong>Session information:</strong></p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
-<pre><code>R version 4.6.0 (2026-04-24)
+<pre><code>R version 4.6.2 (2026-10-29)
 Platform: aarch64-apple-darwin23
 Running under: macOS Tahoe 26.6.2
 
@@ -8786,8 +8823,8 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 loaded via a namespace (and not attached):
- [1] htmlwidgets_1.6.4 compiler_4.6.0    fastmap_1.2.0     cli_3.6.6        
- [5] tools_4.6.0       htmltools_0.5.9   parallel_4.6.0    otel_0.2.0       
+ [1] htmlwidgets_1.6.4 compiler_4.6.2    fastmap_1.2.0     cli_3.6.6        
+ [5] tools_4.6.2       htmltools_0.5.9   parallel_4.6.2    otel_0.2.0       
  [9] yaml_2.3.12       rmarkdown_2.31    knitr_1.51        jsonlite_2.0.0   
 [13] xfun_0.62         digest_0.6.39     rlang_1.2.0       evaluate_1.0.5   </code></pre>
 </div>
@@ -8821,7 +8858,7 @@ loaded via a namespace (and not attached):
   <category>zzcollab</category>
   <guid>https://focusonr.org/posts/sec-object-store-research-data/</guid>
   <pubDate>Fri, 11 Sep 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/sec-object-store-research-data/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/sec-object-store-research-data/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>What Makes an Open Textbook Work: A Guidebook for New Authors</title>
@@ -9103,7 +9140,7 @@ STATUS
 <p><strong>Session information:</strong></p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
-<pre><code>R version 4.6.0 (2026-04-24)
+<pre><code>R version 4.6.2 (2026-10-29)
 Platform: aarch64-apple-darwin23
 Running under: macOS Tahoe 26.6.2
 
@@ -9121,14 +9158,14 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 loaded via a namespace (and not attached):
- [1] htmlwidgets_1.6.4 compiler_4.6.0    fastmap_1.2.0     cli_3.6.6        
- [5] tools_4.6.0       htmltools_0.5.9   parallel_4.6.0    otel_0.2.0       
+ [1] htmlwidgets_1.6.4 compiler_4.6.2    fastmap_1.2.0     cli_3.6.6        
+ [5] tools_4.6.2       htmltools_0.5.9   parallel_4.6.2    otel_0.2.0       
  [9] yaml_2.3.12       rmarkdown_2.31    knitr_1.51        jsonlite_2.0.0   
 [13] xfun_0.62         digest_0.6.39     rlang_1.2.0       evaluate_1.0.5   </code></pre>
 </div>
 </div>
 <hr>
-<p><em>Rendered on 2026-09-07 at 13:55 PDT.</em><br> <em>Source: ~/prj/ryyblog/posts/pub-open-textbook-guidebook/analysis/report/index.qmd</em></p>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/ryyblog/posts/pub-open-textbook-guidebook/analysis/report/index.qmd</em></p>
 <hr>
 </section>
 <section id="lets-connect" class="level1">
@@ -9163,7 +9200,423 @@ loaded via a namespace (and not attached):
   <category>pedagogy</category>
   <guid>https://focusonr.org/posts/pub-open-textbook-guidebook/</guid>
   <pubDate>Mon, 07 Sep 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/pub-open-textbook-guidebook/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/pub-open-textbook-guidebook/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
+</item>
+<item>
+  <title>A Review Checklist for AI-Assisted R Packages</title>
+  <dc:creator>Ronald G. Thomas</dc:creator>
+  <link>https://focusonr.org/posts/rp-ai-package-review-checklist/</link>
+  <description><![CDATA[ 
+
+
+
+
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This post is a work in progress and may change.</p>
+</div>
+</div>
+<!-- ============================================================================
+AUTHOR PROVIDES — concrete inputs the blogger must supply
+
+YAML FRONT MATTER
+  [x] title, date, categories, description filled in
+  [ ] draft: false    — flip when ready
+
+IMAGES (4 total: hero + 3 ambiance, all in media/images/)
+  [ ] Hero image (80% width)
+  [ ] Ambiance image 1 — after Objectives
+  [ ] Ambiance image 2 — before the empirical section
+  [ ] Ambiance image 3 — before Lessons Learned
+  [ ] media/images/README.md — sources + attribution for every image
+
+STATUS
+  This is a companion to rp-code-review-methodology. That post makes the
+  argument; this one supplies the operational checklist and reports what
+  it caught. Numbers in "What It Caught" come from a run against the
+  fifteen packages in ~/prj/sfw on 2026-09-05; re-verify before
+  publication if the packages have moved on.
+============================================================================ -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://focusonr.org/posts/rp-ai-package-review-checklist/media/images/hero.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+<p><em>A checklist is a claim about what goes wrong. This one was tested against fifteen packages, and it was wrong about several things.</em></p>
+<section id="introduction" class="level1">
+<h1>Introduction</h1>
+<p>A <a href="../rp-code-review-methodology/">companion post</a> argues that reviewing an AI-assisted R package requires a different kind of attention than reviewing a hand-written one, and it ends with an ownership test rather than a checklist. This post is the operational half: the specific checks worth running, and a report of what happened when they were run against fifteen packages being prepared for CRAN.</p>
+<p>The report is the more useful part. Published checklists are almost never tested, so it is rarely possible to tell which items earn their place. This one predicted several failure modes that turned out to be absent, missed a defect class it should have anticipated, and produced one false positive that was acted on before it was verified. All three are documented below, because a checklist whose track record is unknown is a checklist nobody should trust.</p>
+<section id="motivations" class="level2">
+<h2 class="anchored" data-anchor-id="motivations">Motivations</h2>
+<ul>
+<li><strong>The R-specific gap is real.</strong> Generic checklists for reviewing AI-generated code exist and are language-agnostic. The R package standards that do exist, from CRAN and from rOpenSci, contain no guidance on AI-assisted development at all.</li>
+<li><strong>Conformance is solved; judgment is not.</strong> <code>R CMD check</code>, <code>pkgcheck</code>, <code>lintr</code>, and <code>goodpractice</code> already cover most of what a machine can decide. What remains is exactly where generated code fails.</li>
+<li><strong>A checklist that has never been run is a hypothesis.</strong> Treating it as one, and reporting the result, is cheaper than discovering the gaps during a CRAN review.</li>
+</ul>
+</section>
+<section id="objectives" class="level2">
+<h2 class="anchored" data-anchor-id="objectives">Objectives</h2>
+<ol type="1">
+<li>Give the checks specific to AI-generated R code, each with a detection method rather than an exhortation.</li>
+<li>Say explicitly what to delegate to existing CRAN resources rather than duplicating them.</li>
+<li>Report what the checklist caught, and what it did not, across fifteen real packages.</li>
+<li>Record the checklist’s own errors, so that the next revision has something to correct.</li>
+</ol>
+<p><img src="https://focusonr.org/posts/rp-ai-package-review-checklist/media/images/ambiance1.jpg" class="img-fluid"></p>
+</section>
+</section>
+<section id="what-this-does-not-cover" class="level1">
+<h1>What This Does Not Cover</h1>
+<p>CRAN conformance is out of scope, deliberately. It is well served already, by resources that are maintained and will stay current in a way a blog post will not:</p>
+<ul>
+<li>The <a href="https://cran.r-project.org/web/packages/submission_checklist.html">CRAN submission checklist</a>, which is short, official, and normative.</li>
+<li>The <a href="https://cran.r-project.org/web/packages/policies.html">CRAN <em>Repository Policy</em></a>, which is binding and revised without announcement.</li>
+<li>ThinkR’s <a href="https://github.com/ThinkR-open/prepare-for-cran"><em>Prepare for CRAN</em></a>, the most complete community checklist, with a runnable summary script at the top.</li>
+<li>The <a href="https://r-pkgs.org/release.html">releasing chapter</a> of <em>R Packages</em>, and <code>usethis::use_release_issue()</code>, which generates a live checklist as a GitHub issue.</li>
+</ul>
+<p>Run those. The checklist below assumes they have passed, and addresses only what they do not look for.</p>
+</section>
+<section id="what-is-an-ai-failure-mode" class="level1">
+<h1>What Is an AI Failure Mode?</h1>
+<p>A failure mode is a characteristic way a thing breaks. An <em>AI failure mode</em>, as the term is used here, is a defect that appears in machine-generated code at a noticeably different rate, or in a different shape, than in code a person wrote by hand.</p>
+<p>The distinction matters because review is a search, and a search needs priors about where to look. A person writing R makes off-by-one errors, forgets edge cases, and gets careless near the end of a long function. A language model does not get careless and rarely makes off-by-one errors, but it will produce a call to a function that does not exist, and do so with the same fluency as the surrounding code that does. Reviewing generated code with a checklist built for human error searches in the wrong places.</p>
+<section id="one-mechanism-several-symptoms" class="level2">
+<h2 class="anchored" data-anchor-id="one-mechanism-several-symptoms">One mechanism, several symptoms</h2>
+<p>Generated code is produced by predicting plausible continuations of text. That single fact accounts for most of what follows.</p>
+<ul>
+<li><strong>Plausibility is not existence.</strong> A function name that <em>ought</em> to exist is emitted as though it does. This is hallucinated functionality, and in its supply-chain form, fabricated dependencies.</li>
+<li><strong>Plausibility reflects the corpus.</strong> Idioms that dominated the training data outrank current ones, which in R means <code>RCurl</code>, <code>rjson</code>, <code>XML</code>, and <code>sp</code> appearing in new code. This is the outdated-patterns mode, and it is the one case where the failure has a published list attached: rOpenSci names those packages, and <code>pkgcheck</code> flags them by name.</li>
+<li><strong>Plausibility rewards resemblance.</strong> Code can match the shape of a correct solution while missing the requirement it was meant to satisfy. This is pattern mimicry, and it is the hardest of the group to detect, because the code reads correctly.</li>
+<li><strong>There is no persistent intent.</strong> A convention established in the third function does not bind the twelfth, which produces scope drift across a long generation session.</li>
+<li><strong>Producing more is as cheap as producing less.</strong> Unrequested generality and guards that cannot fire accumulate at no cost to the generator and considerable cost to the reader. This is over-engineering and defensive redundancy.</li>
+<li><strong>Prose and code come from the same process.</strong> A comment or a citation is another plausible continuation, not a claim checked against the code beneath it. Hence comments that describe intent the code does not implement, and citations to papers that do not say what the text claims.</li>
+</ul>
+</section>
+<section id="why-they-are-hard-to-catch" class="level2">
+<h2 class="anchored" data-anchor-id="why-they-are-hard-to-catch">Why they are hard to catch</h2>
+<p>Three properties, none of which is typical of human error.</p>
+<p><strong>They fail silently, or not at all.</strong> A hallucinated call sitting in an error branch never executes, so the tests pass and the defect ships. A person’s typo usually breaks something visible immediately.</p>
+<p><strong>They read well.</strong> Fluency is what the generator optimizes, and reviewers skim fluent code. That instinct is exactly backwards here: in generated code, reading well is uninformative about being correct.</p>
+<p><strong>The tests share the flaw.</strong> When one model writes both the implementation and the tests, both encode the same reading of the requirement. A misreading is present on both sides, so the test confirms it rather than catching it. This is why a green suite from a single generation session is evidence of internal consistency and nothing more, and why the checklist below asks you to write the tests that matter yourself.</p>
+</section>
+<section id="the-status-of-this-category" class="level2">
+<h2 class="anchored" data-anchor-id="the-status-of-this-category">The status of this category</h2>
+<p>These groupings are observational. They come from watching generated code, not from measurement, and no published base rate exists for how often each occurs per thousand generated lines. That should temper how much weight the list carries.</p>
+<p>The exercise reported later in this post is a small piece of evidence against the strong version of the claim. Across fifteen packages, the loud modes were the ones that did not appear: no hallucinated functions, no fabricated dependencies, no fabricated citations, no build-time traps. What was actually wrong was quieter and, in one case, not on the list at all. Two readings are available and this exercise cannot separate them: either those packages had already been reviewed and the loud failures caught, or the discourse overstates their frequency.</p>
+<p>Either way, the honest framing is that an AI failure mode is a place worth looking, not a defect you should expect to find.</p>
+</section>
+</section>
+<section id="the-checklist" class="level1">
+<h1>The Checklist</h1>
+<p>Six groups. Each item states how to detect the problem, because an instruction to “check for X” without a method is not a check.</p>
+<p>Each item also carries one of two tags.</p>
+<p><strong>VERIFY</strong> means an assistant or a tool can do the work and you confirm the result. Twenty-two of the twenty-nine items are of this kind, and you should use a tool for them: a scan over parsed source is faster and more consistent than reading for <code>system.file()</code> calls by hand.</p>
+<p><strong>YOURS</strong> means the item cannot be delegated, and doing it another way is not doing it. There are seven.</p>
+<p>The dividing line is not difficulty. It is whether the item asks a question the <strong>code</strong> can answer, or one only the <strong>requirement</strong> can answer. An assistant can read code. It cannot read your intent, and it cannot serve as the independent party when the thing under review is its own output. Verifying a citation is a case of the second problem: fabricated citations are an AI failure mode, so asking the same class of tool to audit them is asking the suspect to investigate itself.</p>
+<p>The tag is a claim about delegability, not about confidence. <strong>VERIFY</strong> results deserve the same suspicion as any other generated artifact. Two of the findings reported later in this post were <strong>VERIFY</strong>-class, were stated as settled, and were wrong.</p>
+<section id="code-that-runs-at-build-time" class="level2">
+<h2 class="anchored" data-anchor-id="code-that-runs-at-build-time">1. Code that runs at build time</h2>
+<p>Code in <code>R/</code> executes when the package is <strong>built</strong>, often on a machine that is not the user’s, and the cached result ships. <em>R Packages</em> states the rule directly: any R code outside a function is suspicious and should be carefully reviewed. This belongs at the top of an AI-specific list because top-level code is the signature of a script idiom, and a script idiom is what a model trained on scripts produces.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>VERIFY</strong> No <code>system.file()</code> call at top level. The path is resolved at build time and will not exist on the user’s machine.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> No capability probe at top level. A color table or feature check computed on a headless build server reports that result forever, to everyone.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> No <code>foo &lt;- pkgB::blah</code> aliasing. This freezes the definition as it was on the build machine, so a later bug fix in <code>blah()</code> never reaches your users. Write <code>foo &lt;- function(...) pkgB::blah(...)</code>.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Remaining top-level code creates objects only, and none of those objects depend on the build environment.</label></li>
+</ul>
+<p><em>Detection:</em> parse each file in <code>R/</code> and list every top-level expression that is not a function definition. Constants, <code>R6Class()</code> calls, <code>new.env()</code>, and <code>utils::globalVariables()</code> are benign; anything that reads the filesystem, probes capabilities, or captures another package’s binding is not.</p>
+</section>
+<section id="provenance-and-licensing" class="level2">
+<h2 class="anchored" data-anchor-id="provenance-and-licensing">2. Provenance and licensing</h2>
+<p>This is the group with legal consequences, and the one where AI-assisted development is genuinely exposed. CRAN requires the maintainer to warrant that “the ownership of copyright and intellectual property rights of all components of the package must be clear and unambiguous,” and that they act on behalf of all credited authors. That is a claim about the origin of code whose origin the author cannot inspect.</p>
+<p>Two facts sharpen it. Stack Overflow answers are licensed CC BY-SA, which is compatible only with GPLv3, and models are trained heavily on Stack Overflow. And a derivative work does not require copied text: <em>R Packages</em> notes that re-implementing an algorithm from a source can qualify even when no line is shared.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>YOURS</strong> Any generated code resembling an identifiable existing implementation traced and attributed, or rewritten.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> License compatible with every dependency, remembering that compatibility is not symmetric: MIT code can be bundled into a GPL package, never the reverse.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Bundled or adapted code attributed, with authors given <code>ctb</code> and copyright holders <code>cph</code> in <code>Authors@R</code>, and <code>LICENSE.note</code> present if components carry different licenses.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> You can honestly sign the maintainer warranty. If you cannot say where a function came from, you cannot warrant that its copyright is unambiguous.</label></li>
+</ul>
+</section>
+<section id="fabricated-dependencies" class="level2">
+<h2 class="anchored" data-anchor-id="fabricated-dependencies">3. Fabricated dependencies</h2>
+<p>Published measurements put the rate of non-existent package suggestions from large language models at roughly one in five, and attackers register the names that models hallucinate most often, so that a later install of the “missing” dependency retrieves attacker-controlled code. This is a supply-chain vulnerability, not a typo.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>VERIFY</strong> Every entry in <code>Imports</code> and <code>Suggests</code> verified to exist in the registry it claims to come from.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Publisher and registration date plausible for a package of its stated age. A package registered last month that exactly matches the name an assistant suggested is a red flag, not a convenience.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Versions pinned and hashes verified.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Every referenced function confirmed to exist, including in error branches and escaped examples, where a bad reference fails silently because nothing executes it.</label></li>
+</ul>
+</section>
+<section id="the-test-suite-is-not-independent-evidence" class="level2">
+<h2 class="anchored" data-anchor-id="the-test-suite-is-not-independent-evidence">4. The test suite is not independent evidence</h2>
+<p>If the same assistant wrote both the implementation and the tests, they were derived from the same reading of the requirement. Any misreading is present in both, and the test confirms it rather than catching it. A green suite in this situation demonstrates internal consistency, which is worth something, and correctness, which it does not demonstrate at all.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>YOURS</strong> At least one test per critical behavior written by you, from the requirement, without reading the implementation. This is the only test in the suite that is actually evidence.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> No test asserts on the exact text of an R message. <em>Writing R Extensions</em> is explicit that these “change, and they can be translated.”</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> No test asserts the <strong>absence</strong> of a warning, which the same manual calls out as a habit of testthat users specifically.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Skip count read and every skip confirmed as intended. Skips are close to invisible in continuous integration, so a suite can appear to pass while much of it never ran.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Suite passes in randomized order. Order dependence is common in generated suites, because each test is written in the context of the ones before it.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> Every snapshot read before acceptance. Accepting one because the framework offered to is the coverage fallacy in different clothes: it records what the code does, not what it should do.</label></li>
+</ul>
+</section>
+<section id="numerical-correctness" class="level2">
+<h2 class="anchored" data-anchor-id="numerical-correctness">5. Numerical correctness</h2>
+<p>Relevant to any package doing real computation, and the group where a wrong answer is least likely to announce itself.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>VERIFY</strong> No floating-point equality comparison; tolerances used and justified.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Numerical tests carry a tolerance. <em>Writing R Extensions</em> is blunt: test accuracy only “if you have done a formal error analysis,” and checking that probabilities numerically sum to one is “silly.” Extended precision differs by CPU, compiler and flags, and arm64 macOS is the platform most often seen to differ.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> Every numeric literal justified, cited, or parameterized. An unexplained <code>1e-8</code> tolerance or iteration cap is a design decision nobody made.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> Every implemented algorithm traced to a citable source, and the citation verified to exist <strong>and</strong> to describe the method actually implemented.</label></li>
+<li><label><input type="checkbox"><strong>YOURS</strong> Results compared against a reference implementation where one exists.</label></li>
+</ul>
+</section>
+<section id="r-semantics-generated-code-gets-wrong" class="level2">
+<h2 class="anchored" data-anchor-id="r-semantics-generated-code-gets-wrong">6. R semantics generated code gets wrong</h2>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>VERIFY</strong> Missing-value policy explicit per function; <code>NaN</code> and <code>Inf</code> handled deliberately rather than incidentally.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Reference-semantics objects (<code>data.table</code>, <code>R6</code>, environments) not mutated through arguments. Generated code assumes copy-on-modify throughout, which is false for these.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> S3 methods for foreign generics registered with <code>@exportS3Method pkg::generic</code>. Plain <code>@export</code> silently fails, and the result works under <code>load_all()</code> and breaks once installed, which is the one configuration interactive development never exercises.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Every use of a <code>Suggests</code> package below <code>R/</code> guarded with <code>requireNamespace()</code> or <code>rlang::check_installed()</code>.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> Base-package functions declared. <code>stats</code> and <code>utils</code> are attached in your session and will resolve silently while remaining undeclared.</label></li>
+<li><label><input type="checkbox"><strong>VERIFY</strong> User state restored: <code>options()</code>, <code>par()</code>, <code>setwd()</code>, RNG. Prefer <code>withr::local_*()</code>, which captures and restores for you.</label></li>
+</ul>
+<p><img src="https://focusonr.org/posts/rp-ai-package-review-checklist/media/images/ambiance2.jpg" class="img-fluid"></p>
+</section>
+</section>
+<section id="what-it-caught" class="level1">
+<h1>What It Caught</h1>
+<p>The checklist above was run against fifteen R packages under active development, all built with the same scaffolding and all headed for CRAN. Fourteen reached a clean <code>R CMD check --as-cran</code>. The fifteenth was a scaffold rather than a package: one file below <code>R/</code>, no exports, an empty <code>man/</code>.</p>
+<p>Two caveats on that number before anything is read into it. Every check ran on one platform, macOS arm64 under R 4.6.1, so it says nothing about Windows, Linux, or R-devel. And it was reached only after fixing the defects described below; the first pass was considerably messier.</p>
+<p>The findings are more interesting than the pass rate.</p>
+<section id="the-predicted-failure-mode-was-absent" class="level2">
+<h2 class="anchored" data-anchor-id="the-predicted-failure-mode-was-absent">The predicted failure mode was absent</h2>
+<p>Section 1 above is the item I was most confident about, and it found almost nothing. Across fifteen packages, top-level code in <code>R/</code> existed but was uniformly benign: <code>R6Class()</code> definitions, <code>utils::globalVariables()</code> calls, constant vectors, and <code>new.env(parent = emptyenv())</code>. There was no <code>system.file()</code> at top level, no capability probe, and no <code>pkg::fun</code> aliasing anywhere. Eight packages had no top-level code at all.</p>
+<p>The same held for the failure modes that get the most attention in writing about AI-generated code. No fabricated dependency. No hallucinated function. No fabricated citation. The checklist predicted these; the packages did not have them.</p>
+<p>That is a real result and it deserves stating plainly rather than buried: <strong>the failure modes most discussed in the literature were the ones least present in practice.</strong> One reasonable explanation is that these packages had already been through the review process the companion post describes, so the loud failures were caught earlier. Another is that the base rates are simply lower than the discourse suggests. This exercise cannot distinguish the two.</p>
+</section>
+<section id="what-was-actually-wrong" class="level2">
+<h2 class="anchored" data-anchor-id="what-was-actually-wrong">What was actually wrong</h2>
+<p>The defects that surfaced were quieter and mostly mechanical.</p>
+<p><strong>An unescaped <code>%</code> cascading into three unrelated-looking symptoms.</strong> One package had <code>\code{"80%"}</code> and <code>dx: 100%</code> inside roxygen comments. In Rd, <code>%</code> begins a comment and swallows the rest of the line, which was consuming closing braces. This produced three separate reports that looked unconnected: roxygen warning about mismatched braces, an undocumented <code>width</code> argument in one Rd file, and a “Dropping empty section \details” note in another. Escaping them as <code>\%</code> fixed all three at once. Nothing in the AI-failure-mode literature predicts this, and no item on my checklist covered it.</p>
+<p><strong>Documentation drift with a timestamp.</strong> Another package had a codoc mismatch: the documentation described <code>data = NULL</code> while the function took <code>strata_var</code> and <code>strata_val</code>. The file times settle the question. The Rd was generated at 16:06 and the source edited at 16:29, and <code>roxygenise()</code> was never re-run. <code>R CMD check</code> caught it only because the <em>signature</em> changed. Had the semantics changed while the arguments stayed put, nothing would have flagged it, which is the case the companion post’s function-by-function review exists to catch.</p>
+<p><strong>A 42MB vendored library shipping in the tarball.</strong> One package carried a <code>.cache/R/renv/...</code> tree for a Linux platform, gitignored but not listed in <code>.Rbuildignore</code>, producing a 21MB source tarball against CRAN’s 10MB limit. One line fixed it; the tarball fell to 1.0MB.</p>
+<p><strong>Undeclared base-package functions.</strong> Three packages used <code>stats</code> or <code>utils</code> functions with neither an <code>Imports</code> entry nor a namespace import. These resolve silently in an interactive session because those packages are attached, which is exactly why they survive.</p>
+<p><strong>Documentation that was never generated.</strong> One package had complete roxygen comments and an empty <code>man/</code> directory. <code>roxygenise()</code> had simply never been run, so sixteen exported functions were undocumented.</p>
+<p>The rest were metadata: development version numbers still at <code>0.0.0.9000</code>, a changelog sentence sitting in the <code>Description</code> field, a stale <code>Date</code>, a <code>VignetteBuilder</code> declared with no vignettes to build, and a 71KB development roadmap shipping in a tarball.</p>
+</section>
+<section id="a-false-positive-and-acting-on-it-too-early" class="level2">
+<h2 class="anchored" data-anchor-id="a-false-positive-and-acting-on-it-too-early">A false positive, and acting on it too early</h2>
+<p>One item on the checklist was wrong, and worth recording because of how it failed.</p>
+<p>To find exported functions lacking a <code>@return</code> tag, I compared the count of <code>@export</code> tags to the count of <code>@return</code> tags per package. That heuristic reported one package missing roughly fifteen return values. It is wrong: functions sharing a help topic through <code>@rdname</code>, or inheriting through <code>@inherit</code>, are documented once for the group, so the counts do not correspond.</p>
+<p>The failure that mattered was not the bad heuristic but the order of operations. I acted on it, adding <code>@return</code> tags to ten <code>print()</code> methods, and only then checked the generated <code>Rd</code> files, which is where the answer actually lives. Every package had complete <code>\value</code> sections already. The ten edits were reverted.</p>
+<p>The correct check is one line and operates on the output rather than the input:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Rd topics lacking a \value section</span></span>
+<span id="cb1-2">rds <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list.files</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"man"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">pattern =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"[.]Rd$"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">full.names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb1-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">Filter</span>(<span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(p) {</span>
+<span id="cb1-4">  txt <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">readLines</span>(p, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">warn =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">collapse =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\n</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>)</span>
+<span id="cb1-5">  <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grepl</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\\\\</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">docType</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\\</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">{(package|data)</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\\</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">}"</span>, txt) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&amp;&amp;</span></span>
+<span id="cb1-6">    <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grepl</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\\\\</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">value</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\\</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">{"</span>, txt)</span>
+<span id="cb1-7">}, rds)</span></code></pre></div></div>
+<p>The general lesson generalizes past this instance: <strong>verify against the artifact the requirement is about.</strong> CRAN reads <code>Rd</code> files, so the check belongs on <code>Rd</code> files. A proxy measured on the source is a hypothesis about the artifact, and hypotheses should be confirmed before they are acted on.</p>
+<p><img src="https://focusonr.org/posts/rp-ai-package-review-checklist/media/images/ambiance3.jpg" class="img-fluid"></p>
+</section>
+</section>
+<section id="lessons-learned" class="level1">
+<h1>Lessons Learned</h1>
+<p><strong>Conceptual:</strong></p>
+<ul>
+<li>The loud failure modes are the ones that get written about, and in this sample they were the ones that did not occur. Quiet, mechanical defects dominated.</li>
+<li>Several findings had one cause and several symptoms. Reading the check output as a list of independent problems would have produced three fixes where one was needed.</li>
+<li>Documentation drift is the failure mode this exercise supports most strongly, and the only one where the evidence was unambiguous.</li>
+</ul>
+<p><strong>Technical:</strong></p>
+<ul>
+<li>Check the built tarball, not the source directory. Several findings concerned what <code>.Rbuildignore</code> did and did not exclude, which is invisible until the tarball exists.</li>
+<li><code>R CMD build --no-build-vignettes</code> produces vignette warnings that are artifacts of the flag. I generated ten of them and briefly believed they were real.</li>
+<li><code>_R_CHECK_CRAN_INCOMING_REMOTE_=false</code> avoids a network dependency in the incoming-feasibility check, which otherwise fails when CRAN’s server is slow.</li>
+</ul>
+<p><strong>Gotchas:</strong></p>
+<ul>
+<li>A clean <code>R CMD check</code> says nothing about whether the implementation matches the design. Fourteen packages reached <code>Status: OK</code> without a single line of their code being read.</li>
+</ul>
+</section>
+<section id="limitations" class="level1">
+<h1>Limitations</h1>
+<ul>
+<li>Fifteen packages by one author using one scaffold is not a sample anyone should generalize from. The absence of fabricated dependencies here is evidence about these packages, not about AI-generated R code.</li>
+<li>All checks ran on macOS arm64 under one R version. No Windows, no Linux, no R-devel. For the numerical items in particular this is the wrong platform to draw conclusions from.</li>
+<li>Nothing in this exercise tested correctness. Every finding above is mechanical. The judgment items on the checklist, which are the ones that matter most, were not exercised at all.</li>
+<li>The checklist has now been run once. One run tells you which items fire, not which items are worth keeping.</li>
+</ul>
+</section>
+<section id="wrapping-up" class="level1">
+<h1>Wrapping Up</h1>
+<section id="what-did-we-learn" class="level2">
+<h2 class="anchored" data-anchor-id="what-did-we-learn">What Did We Learn?</h2>
+<p>A checklist is a claim about what goes wrong, and claims can be checked. This one was right that AI-assisted packages need attention beyond <code>R CMD check</code>, and wrong about where that attention was most needed. The failure modes it emphasized were absent; the defects it found were quieter and, in one case, entirely unanticipated.</p>
+<p><strong>Main takeaways:</strong></p>
+<ul>
+<li>Delegate CRAN conformance to resources that are maintained. Spend your own effort on what they do not cover.</li>
+<li>Verify against the artifact the requirement concerns, not a proxy for it, and confirm before acting.</li>
+<li>A clean check is a floor. Fourteen packages passed without anyone reading their code.</li>
+<li>Seven of twenty-nine items cannot be delegated. Tag them, so that the small irreducible set is visible rather than scattered.</li>
+<li>Report what your checklist missed. An untested checklist is a hypothesis wearing the costume of a standard.</li>
+</ul>
+<p><strong>If you are trying this yourself:</strong> run the automated tools first and clear them completely, because their output is noisy enough to hide the judgment items underneath. Then work the six groups above. Then read the code, which none of this substitutes for.</p>
+</section>
+</section>
+<section id="see-also" class="level1">
+<h1>See Also</h1>
+<p>The argument behind this checklist, including the five review phases and the ownership test, is in <a href="../rp-code-review-methodology/">Code Review for AI-Assisted R Package Development</a>. An applied walkthrough on a single package is in <a href="../rp-code-review-exemplar/">Exemplar Code Review: The zzobj2fig Package</a>.</p>
+<p><strong>Key resources:</strong></p>
+<ul>
+<li><a href="https://cran.r-project.org/web/packages/submission_checklist.html">CRAN submission checklist</a></li>
+<li><a href="https://cran.r-project.org/web/packages/policies.html">CRAN Repository Policy</a></li>
+<li><a href="https://cran.r-project.org/doc/manuals/r-release/R-exts.html">Writing R Extensions</a></li>
+<li><a href="https://r-pkgs.org/">R Packages, 2nd ed.</a> — Wickham and Bryan</li>
+<li><a href="https://github.com/ThinkR-open/prepare-for-cran">Prepare for CRAN</a> — ThinkR</li>
+<li><a href="https://devguide.ropensci.org/">rOpenSci Packages: Development, Maintenance, and Peer Review</a></li>
+<li><a href="https://github.com/ropensci-review-tools/pkgcheck">pkgcheck</a></li>
+</ul>
+<hr>
+</section>
+<section id="reproducibility" class="level1">
+<h1>Reproducibility</h1>
+<p><strong>Sources.</strong> Checklist items are drawn from <em>Writing R Extensions</em> (R 4.6.x), the CRAN <em>Repository Policy</em>, <em>R Packages</em> 2nd ed., and the rOpenSci development guide, each read from source rather than from summaries, and cited inline where a claim is theirs.</p>
+<p><strong>The empirical section</strong> reports a run against fifteen packages on 2026-09-05, on macOS arm64 under R 4.6.1, using <code>R CMD build</code> followed by <code>R CMD check --as-cran</code> on the resulting tarball. Counts and findings are from those check logs.</p>
+<p><strong>AI involvement in this post:</strong> drafting was AI-assisted, and the package checks were run and interpreted with assistance. The false positive described above was mine in that process, and is reported because a post arguing for verification before action should say when that order was not followed. The framework, the argument, and the editorial judgment are the author’s.</p>
+<p><strong>Session information:</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>R version 4.6.2 (2026-10-29)
+Platform: aarch64-apple-darwin23
+Running under: macOS Tahoe 26.6.2
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: America/Los_Angeles
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+ [1] htmlwidgets_1.6.4 compiler_4.6.2    fastmap_1.2.0     cli_3.6.6        
+ [5] tools_4.6.2       htmltools_0.5.9   parallel_4.6.2    otel_0.2.0       
+ [9] yaml_2.3.12       rmarkdown_2.31    knitr_1.51        jsonlite_2.0.0   
+[13] xfun_0.62         digest_0.6.39     rlang_1.2.0       evaluate_1.0.5   </code></pre>
+</div>
+</div>
+<hr>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/ryyblog/posts/rp-ai-package-review-checklist/analysis/report/index.qmd</em></p>
+<hr>
+</section>
+<section id="lets-connect" class="level1">
+<h1>Let’s Connect</h1>
+<p>Corrections are particularly welcome here, since the value of this post depends on the findings being accurate.</p>
+<ul>
+<li><strong>GitHub</strong>: <a href="https://github.com/rgt47">rgt47</a></li>
+<li><strong>Email</strong>: <a href="https://rgtlab.org/contact">Contact form</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>r</category>
+  <category>r-packages</category>
+  <category>code-review</category>
+  <category>ai-assisted-development</category>
+  <category>cran</category>
+  <guid>https://focusonr.org/posts/rp-ai-package-review-checklist/</guid>
+  <pubDate>Sun, 06 Sep 2026 07:00:00 GMT</pubDate>
+  <media:content url="https://focusonr.org/posts/rp-ai-package-review-checklist/media/images/hero.jpg" medium="image" type="image/jpeg" height="79" width="144"/>
 </item>
 <item>
   <title>A Voice-Driven Copyedit Pipeline for Quarto Blogs and Research Papers</title>
@@ -11850,7 +12303,7 @@ PRE-PUBLISH QA CHECKLIST
   <category>deployment</category>
   <guid>https://focusonr.org/posts/cln-shiny-docker-caddy-hosting/</guid>
   <pubDate>Fri, 28 Aug 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/cln-shiny-docker-caddy-hosting/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/cln-shiny-docker-caddy-hosting/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Introducing zzvim-R</title>
@@ -11999,7 +12452,7 @@ CLAIMS VERIFICATION
   <category>r-packages</category>
   <guid>https://focusonr.org/posts/rp-zzvim-r-introduction/</guid>
   <pubDate>Fri, 28 Aug 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/rp-zzvim-r-introduction/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/rp-zzvim-r-introduction/media/images/hero.jpg" medium="image" type="image/jpeg" height="79" width="144"/>
 </item>
 <item>
   <title>Review Methodology for AI-Assisted Research Paper Drafting</title>
@@ -12462,7 +12915,7 @@ PRE-PUBLISH QA CHECKLIST — verify each item BEFORE setting draft: false
   <category>research-integrity</category>
   <guid>https://focusonr.org/posts/rp-paper-review-methodology/</guid>
   <pubDate>Fri, 21 Aug 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/rp-paper-review-methodology/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/rp-paper-review-methodology/media/images/hero.jpg" medium="image" type="image/jpeg" height="79" width="144"/>
 </item>
 <item>
   <title>A Review and Proposal for Policy Regarding Generative AI Use in Graduate Biostatistics Courses</title>
@@ -12877,7 +13330,7 @@ PRE-PUBLISH QA CHECKLIST — verify each item BEFORE setting draft: false
   <category>phb228</category>
   <guid>https://focusonr.org/posts/pub-ai-course-policy-survey/</guid>
   <pubDate>Tue, 18 Aug 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/pub-ai-course-policy-survey/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/pub-ai-course-policy-survey/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Review Methodology for AI-Assisted Blog Post Drafting</title>
@@ -13314,7 +13767,7 @@ PRE-PUBLISH QA CHECKLIST — verify each item BEFORE setting draft: false
   <category>publishing</category>
   <guid>https://focusonr.org/posts/rp-blog-review-methodology/</guid>
   <pubDate>Tue, 18 Aug 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/rp-blog-review-methodology/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/rp-blog-review-methodology/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Review Methodology for AI-Assisted Textbook Drafting</title>
@@ -13754,7 +14207,7 @@ PRE-PUBLISH QA CHECKLIST — verify each item BEFORE setting draft: false
   <category>editing</category>
   <guid>https://focusonr.org/posts/rp-book-review-methodology/</guid>
   <pubDate>Tue, 18 Aug 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/rp-book-review-methodology/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/rp-book-review-methodology/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Exemplar Code Review: The zzobj2fig Package</title>
@@ -15222,7 +15675,7 @@ PRE-PUBLISH QA CHECKLIST — verify each item BEFORE setting draft: false
   <category>zzvim-r</category>
   <guid>https://focusonr.org/posts/rp-code-review-exemplar/</guid>
   <pubDate>Tue, 18 Aug 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/rp-code-review-exemplar/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/rp-code-review-exemplar/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Code Review for AI-Assisted R Package Development</title>
@@ -16217,7 +16670,7 @@ PRE-PUBLISH QA CHECKLIST — verify each item BEFORE setting draft: false
   <category>testing</category>
   <guid>https://focusonr.org/posts/rp-code-review-methodology/</guid>
   <pubDate>Tue, 18 Aug 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/rp-code-review-methodology/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/rp-code-review-methodology/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>Hosting a Quarto Book Series on Netlify with Route 53 and GitHub Actions</title>
@@ -16359,7 +16812,7 @@ font-style: inherit;"># opens browser; authorise</span></span></code></pre></div
 <p>From each book’s source directory, publish:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><span class="bu" style="color: null;
 background-color: null;
-font-style: inherit;">cd</span> ~/Dropbox/prj/tch/03-scai</span>
+font-style: inherit;">cd</span> ~/prj/tch/03-scai</span>
 <span id="cb2-2"><span class="ex" style="color: null;
 background-color: null;
 font-style: inherit;">quarto</span> publish netlify</span></code></pre></div></div>
@@ -16443,7 +16896,7 @@ font-style: inherit;">done</span></span></code></pre></div></div>
 <p>Each book’s <code>_quarto.yml</code> records its public location so that absolute links, social-card metadata, and the sitemap match the deployed URL:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><span class="bu" style="color: null;
 background-color: null;
-font-style: inherit;">cd</span> ~/Dropbox/prj/tch</span>
+font-style: inherit;">cd</span> ~/prj/tch</span>
 <span id="cb4-2"><span class="cf" style="color: #003B4F;
 background-color: null;
 font-weight: bold;
@@ -17200,12 +17653,12 @@ font-style: inherit;">git</span> push</span></code></pre></div></div>
 <li><a href="../sec-pass-password-manager/">sec-pass-password-manager</a>: installs <code>pass</code>, the GPG-backed Unix password store, and establishes the key-generation and backup habits the rest of the phase assumes. <strong>[code-along]</strong></li>
 <li><a href="../sec-aws-and-pass-secrets/">sec-aws-and-pass-secrets</a>: the secret-injection patterns that keep API keys and tokens out of dotfiles, shell history, and the working tree, plus the AWS IAM Identity Center workflow that replaces plaintext credentials. <strong>[code-along]</strong></li>
 <li><a href="../sec-dropbox-to-portable-sync/">sec-dropbox-to-portable-sync</a>: splits project content into code, data, and reconstructable caches, and picks a sync mechanism for each. An earlier version of this guide listed this post as optional. That was wrong: the threat-model post below states outright that it requires the three-layer sync architecture to be in place, and without it the controls have nothing to attach to. <strong>[code-along]</strong></li>
-<li><a href="../sec-three-tier-backup-architecture/">sec-three-tier-backup-architecture</a>: automated git pushes, cloud sync, and Time Machine, plus the bulk GitHub archival procedure. <strong>[code-along]</strong></li>
+<li><a href="../sec-three-tier-backup-architecture/">sec-three-tier-backup-architecture</a>: nightly encrypted Borg archives to a home server, rclone copies of the projects to three cloud drives, and Time Machine, with retention and restore testing. <strong>[code-along]</strong></li>
 <li><a href="../sec-multi-laptop-threat-model/">sec-multi-laptop-threat-model</a>: asks what all of the preceding infrastructure is actually worth if the threat model is wrong. Read it last, not first, so that the controls being evaluated are ones the student has actually built. <strong>[no code required]</strong></li>
 </ul>
 <p><strong>Two contradictions to expect, and how to resolve them.</strong> These four posts were written independently and do not fully agree.</p>
 <p>First, the dotfiles post in Phase 1 and the sync-migration post here each name the other as a prerequisite. Resolve the circle in the order this guide gives: dotfiles first, project content second. The sync post’s own Layer 1 section assumes the dotfiles work is already done, which settles the direction.</p>
-<p>Second, the backup post lists a cloud sync service, naming Dropbox among the options, as the third tier of its architecture, while the sync-migration post is an argument for leaving Dropbox. These are less opposed than they look. The backup post wants an off-site copy of a modest set of files; the migration post objects to Dropbox as the <em>primary</em> store for project content and append-only history. A student can satisfy both by keeping a cloud tier for backup only. Students should raise this with the professor rather than resolving it silently, since the lab’s position on which service fills that tier has changed since the backup post was written.</p>
+<p>Second, the backup post keeps an off-site copy of the projects on cloud drives (Google Drive, iCloud Drive and OneDrive, written by rclone), while the sync-migration post is an argument against a cloud sync service as the home of project content. These are less opposed than they look. The backup post’s cloud copies are one-way backups made each night, not the place where work happens; the migration post objects to a sync service as the <em>primary</em> store for project content and append-only history. Dropbox fills neither role in the lab today.</p>
 <p><strong>Estimated time:</strong> 6 to 8 hours of reading and configuration. The sync migration adds roughly a day of inventory and decision work if the student arrives with an existing cloud-bound workflow, and close to none if they do not.</p>
 <p><strong>Phase 2 deliverable:</strong> a populated <code>pass</code> store with the GPG private key and revocation certificate backed up off the laptop, no plaintext credential anywhere in the dotfiles repository from Phase 1, and a backup the student has verified by restoring from it. The verification is the deliverable; an unrestored backup is a hypothesis.</p>
 <hr>
@@ -17417,7 +17870,7 @@ font-style: inherit;">git</span> push</span></code></pre></div></div>
 <li><a href="../zc-github-actions-workflows/">GitHub Actions Workflows for zzcollab Research Compendia</a> (Phase 8)</li>
 </ol>
 <hr>
-<p><em>Rendered on 2026-09-11 at 09:42 PDT.</em><br> <em>Source: ~/prj/ryyblog/posts/zc-new-student-reading-guide/analysis/report/index.qmd</em></p>
+<p><em>Rendered on 2026-11-23 at 17:52 PST.</em><br> <em>Source: ~/prj/ryyblog/posts/zc-new-student-reading-guide/analysis/report/index.qmd</em></p>
 
 
 </section>
@@ -17430,7 +17883,7 @@ font-style: inherit;">git</span> push</span></code></pre></div></div>
   <category>onboarding</category>
   <guid>https://focusonr.org/posts/zc-new-student-reading-guide/</guid>
   <pubDate>Thu, 11 Jun 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/zc-new-student-reading-guide/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/zc-new-student-reading-guide/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 <item>
   <title>zzcollab Analysis Profile Walkthrough: A 55-Item Step-by-Step Guide</title>
@@ -20811,766 +21264,7 @@ font-style: inherit;"># push image to Docker Hub (optional)</span></span></code>
   <category>penguins-arc</category>
   <guid>https://focusonr.org/posts/zc-analysis-profile-walkthrough/</guid>
   <pubDate>Wed, 10 Jun 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/zc-analysis-profile-walkthrough/media/images/hero.jpg" medium="image" type="image/jpeg"/>
-</item>
-<item>
-  <title>Seven Required Elements for a zzc Manuscript report.Rmd</title>
-  <dc:creator>Ronald G. Thomas</dc:creator>
-  <link>https://focusonr.org/posts/zc-manuscript-report-elements/</link>
-  <description><![CDATA[ 
-
-
-
-
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This post is a work in progress and may change.</p>
-</div>
-</div>
-<!-- ============================================================================
-AUTHOR PROVIDES — concrete inputs the blogger must supply
-
-Every item below maps to a placeholder in the body. Fill in this checklist
-FIRST, then paste your answers into the matching `[bracketed]` slots. Do not
-publish until every box is ticked.
-
-YAML FRONT MATTER
-  [x] title           — filled in
-  [x] date            — 2026-05-25
-  [x] categories      — zzcollab, rmarkdown, reproducibility, workflow
-  [x] description     — filled in
-  [x] image           — genuine hero.jpg generated 2026-05-25
-  [x] draft: false    — flip when ready
-
-NARRATIVE INPUTS
-  [x] Hook sentence   — missing one element is easy to do
-  [x] Pain point      — auditing 50+ report.Rmd files and finding
-                        inconsistent formatting
-  [x] Motivations     — 5 bullets
-  [x] Objectives      — 4 numbered, verifiable end states
-  [x] What is [Tool]? — definition of the zzc report format
-  [x] Daily-workflow paragraph
-  [x] Things to Watch Out For — 6 gotchas
-  [x] Lessons Learnt  — conceptual + technical + gotcha bullets
-  [x] Limitations     — bullets
-  [x] Opportunities   — numbered next-step extensions
-  [x] Wrapping Up     — conclusion + main takeaways
-  [x] See Also        — links
-
-CONFIGURATION DELIVERABLES
-  [x] Generic checklist at docs/zzc-rmd-format-checklist.md
-
-VERSION MATRIX
-  [ ] OS + version tested
-  [ ] Tool versions pinned
-  [ ] Date of last verification
-
-IMAGES (4 total: hero + 3 ambiance, all in media/images/)
-  [x] Hero image (80% width)
-  [x] Ambiance image 1 (100% width) — after Objectives
-  [x] Ambiance image 2 (100% width) — mid-body, after knit hook section
-  [x] Ambiance image 3 (100% width) — before Lessons Learnt
-  [x] media/images/README.md        — sources + attribution
-
-CONTACT & METADATA
-  [x] Author name in YAML matches site author
-  [x] Social links in 'Let's Connect' present
-
-============================================================================ -->
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://focusonr.org/posts/zc-manuscript-report-elements/media/images/hero.jpg" class="img-fluid figure-img" style="width:80.0%"></p>
-<figcaption>An open manuscript on an oak desk, a metal ruler along its numbered margin and a red pen resting across the corner: margins ruled, pages numbered, every element in place.</figcaption>
-</figure>
-</div>
-<p><em>Seven small additions to a YAML header that together make a manuscript PDF reproducible, annotatable, and unambiguously traceable to its source.</em></p>
-<section id="introduction" class="level1">
-<h1>Introduction</h1>
-<p>The zzcollab compendium framework provides a reproducible environment for building manuscript PDFs: a Docker container, a locked renv snapshot, and a <code>stage-render.R</code> hook that copies every rendered PDF to a shared staging directory with a dated filename. The framework handles a great deal automatically, but only if the <code>report.Rmd</code> inside the compendium includes seven specific YAML and structural elements.</p>
-<p>After auditing more than fifty <code>report.Rmd</code> files across active research projects, the most common finding was not errors in the statistical content. It was missing format elements: a wide right margin absent, line numbers forgotten, the bibliography landing before the render timestamp rather than after it. Each omission is small and each is easy to miss during initial setup. Together they accumulate into a document that cannot easily be annotated by a reviewer, does not have line numbers for journal submission, and has provenance that is difficult to verify after the fact.</p>
-<p>This post describes the seven elements, explains why each is needed, and provides a generic checklist at <code>docs/zzc-rmd-format-checklist.md</code> that can be pasted into any new or existing compendium <code>report.Rmd</code> as a starting point.</p>
-<section id="motivations" class="level2">
-<h2 class="anchored" data-anchor-id="motivations">Motivations</h2>
-<ul>
-<li>Journal peer review workflows depend on line numbers. Reviewers and co-authors reference lines by number; a manuscript without them forces imprecise ‘paragraph 3 of Section 2’ citations in review correspondence.</li>
-<li>A wide right margin (5 cm on the right versus the standard ~2.5 cm) provides space for handwritten or PDF annotation without the text being obscured. This is particularly useful during advisor review and in pre-submission rounds.</li>
-<li>Without the <code>knit:</code> hook to <code>stage-render.R</code>, the dated staging copy is never created. Two collaborators working from separate <code>report.pdf</code> files with no date stamp cannot determine which version is current.</li>
-<li>The <code>{#refs}</code> div and footer chunk must appear in the correct order. If the footer chunk precedes the references section in the source, the render timestamp lands in the middle of the document, not on the last page.</li>
-<li>Running the same audit across all compendiums in a research program reveals that format debt accumulates project by project. A shared checklist applied at project initialization prevents the debt from forming.</li>
-</ul>
-</section>
-<section id="objectives" class="level2">
-<h2 class="anchored" data-anchor-id="objectives">Objectives</h2>
-<ol type="1">
-<li>Define each of the seven required elements and the rationale for including it.</li>
-<li>Show the exact YAML and chunk code needed for each element in a form that can be copied verbatim into a <code>report.Rmd</code>.</li>
-<li>Provide a generic, project-agnostic checklist that covers all seven elements and can serve as a template for new compendiums.</li>
-<li>Identify the common failure modes (wrong element ordering, missing path pattern, stale installed package) so they can be diagnosed without a full re-read of the document.</li>
-</ol>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://focusonr.org/posts/zc-manuscript-report-elements/media/images/ambiance1.jpg" class="img-fluid figure-img" style="height:3.5in"></p>
-<figcaption>Seven small objects in a precise row: folded card, ruler, stamp, pen, sealed envelope, paperclip, and book, each a discrete element none redundant, none optional.</figcaption>
-</figure>
-</div>
-</section>
-</section>
-<section id="what-is-the-zzc-report-format" class="level1">
-<h1>What Is the zzc Report Format?</h1>
-<p>A zzc report format is a set of YAML fields and R code chunks that every <code>report.Rmd</code> in a zzcollab manuscript compendium must include to produce a consistently formatted, correctly staged, and fully traceable PDF. Think of it as the stylesheet for the compendium: just as a journal’s LaTeX class file ensures consistent typography across submissions, the zzc report format ensures consistent presentation, provenance, and staging behavior across all manuscripts in a research program.</p>
-<p>The format is not enforced by the framework automatically. It is a convention, documented here and checked by the audit procedure. The generic checklist in <code>docs/zzc-rmd-format-checklist.md</code> provides a machine-scannable reference.</p>
-</section>
-<section id="prerequisites" class="level1">
-<h1>Prerequisites</h1>
-<p>This post assumes:</p>
-<ul>
-<li><strong>zzcollab</strong> is installed and a compendium has been initialized with <code>zzc analysis</code> or equivalent.</li>
-<li>The compendium contains a <code>tools/stage-render.R</code> file. Test for it directly with <code>ls tools/stage-render.R</code> rather than inferring it from a version number. A compendium scaffolded by a zzcollab that predates the hook will not have it, and the nearest equivalent in current templates is <code>tools/stamp-render.R</code>, which is not a drop-in substitute.</li>
-<li>The <code>report.Rmd</code> uses <code>bookdown::pdf_document2</code> or <code>pdf_document</code> as its output format.</li>
-<li><strong>LaTeX packages</strong> <code>lineno</code>, <code>setspace</code>, and <code>booktabs</code> are available in the container’s TeX distribution (they are included in TeX Live 2023+, which ships in the zzcollab Docker image).</li>
-<li><strong>R packages:</strong> <code>rmarkdown</code>, <code>bookdown</code>, and <code>knitr</code> are in the compendium’s <code>renv.lock</code>.</li>
-</ul>
-<p>Readers unfamiliar with zzcollab should start with the introductory post in the See Also section before applying these elements.</p>
-</section>
-<section id="the-seven-required-elements" class="level1">
-<h1>The Seven Required Elements</h1>
-<section id="element-1-wide-right-margin" class="level2">
-<h2 class="anchored" data-anchor-id="element-1-wide-right-margin">Element 1: Wide Right Margin</h2>
-<p>Add a <code>geometry:</code> field as a top-level YAML key:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">geometry</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> </span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"left=3cm,right=5cm,top=2cm,bottom=2cm"</span></span></code></pre></div></div>
-<p>The right margin is set to 5 cm rather than the LaTeX default of roughly 2.5 cm. This provides space for handwritten annotation and for PDF commenting tools (Preview, Acrobat, Zotero PDF). The asymmetric margin also distinguishes a draft manuscript from a final typeset article, which is useful when multiple PDF versions circulate during review.</p>
-<p><strong>Placement:</strong> Any top-level YAML field position is correct, but placing it near <code>header-includes:</code> keeps layout-related settings together.</p>
-</section>
-<section id="element-2-and-3-line-numbers" class="level2">
-<h2 class="anchored" data-anchor-id="element-2-and-3-line-numbers">Element 2 and 3: Line Numbers</h2>
-<p>Add two entries to <code>header-includes:</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb2-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">header-includes</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span></span>
-<span id="cb2-2"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  </span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">-</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> \usepackage{lineno}</span></span>
-<span id="cb2-3"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  </span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">-</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> \linenumbers</span></span></code></pre></div></div>
-<p><code>\usepackage{lineno}</code> loads the LaTeX <code>lineno</code> package. <code>\linenumbers</code> activates continuous line numbering from the first line of the document body. Line numbers are required by most biomedical journals for peer review submission and are expected by reviewers in pre-submission rounds. They also make it unambiguous when a collaborator says ‘the sentence on line 47.’</p>
-<p><strong>Note:</strong> <code>lineno</code> can conflict with some display-math environments. If a LaTeX error mentioning <code>lineno</code> appears during render, wrap the offending equation in <code>\begin{linenomath*}</code> … <code>\end{linenomath*}</code>.</p>
-</section>
-<section id="element-4-line-spacing" class="level2">
-<h2 class="anchored" data-anchor-id="element-4-line-spacing">Element 4: Line Spacing</h2>
-<p>Add two more entries to <code>header-includes:</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb3-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">header-includes</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span></span>
-<span id="cb3-2"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  </span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">-</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> \usepackage{setspace}</span></span>
-<span id="cb3-3"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  </span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">-</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> \setstretch{1.1}</span></span></code></pre></div></div>
-<p><code>\setstretch{1.1}</code> applies a line-spacing multiplier of 1.1, slightly wider than single-spacing and narrower than 1.5. This is a common journal-review convention: tight enough to reduce page count relative to double-spacing, loose enough to accommodate handwritten comments between lines. The value 1.1 is the program standard; adjust per journal requirements.</p>
-</section>
-<section id="element-5-author-affiliation-and-orcid" class="level2">
-<h2 class="anchored" data-anchor-id="element-5-author-affiliation-and-orcid">Element 5: Author Affiliation and ORCID</h2>
-<p>The <code>author:</code> field must include a <code>\thanks{}</code> command with the institutional affiliation and ORCID identifier:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb4-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">author</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> </span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Author Name, Ph.D.</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">\\</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">thanks{Institution name;</span></span>
-<span id="cb4-2"><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">  ORCID: 0000-0000-0000-0000}"</span></span></code></pre></div></div>
-<p>The <code>\thanks{}</code> command produces a footnote on the title page. Most journals require the affiliation and ORCID to appear on the first page of a submitted manuscript. Including them in the <code>author:</code> field rather than in the body text ensures they appear in the standard title-block position regardless of the output format.</p>
-<p><strong>Note:</strong> Use double quotes around the entire author string (single quotes cannot contain <code>\thanks{}</code>). The backslash before <code>thanks</code> must be doubled (<code>\\thanks</code>) because YAML processes one level of escaping before LaTeX sees the string.</p>
-<p><strong>Exception:</strong> Multi-author or team-attributed manuscripts (such as simulation studies with collective authorship) may use a plain author string such as <code>author: 'project team'</code> when no single <code>\thanks{}</code> affiliation applies uniformly.</p>
-</section>
-<section id="element-6-knit-hook-to-stage-render.r" class="level2">
-<h2 class="anchored" data-anchor-id="element-6-knit-hook-to-stage-render.r">Element 6: Knit Hook to stage-render.R</h2>
-<p>The <code>knit:</code> field replaces the default knit function with a call to <code>stage-render.R</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb5-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">knit</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> (function(input, encoding)</span></span>
-<span id="cb5-2"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  source(normalizePath(file.path(</span></span>
-<span id="cb5-3"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">    dirname(input), '..', '..', '..', 'tools',</span></span>
-<span id="cb5-4"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">    </span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'stage-render.R'</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">)))$value(input, encoding))</span></span></code></pre></div></div>
-<p>When the Knit button is pressed in RStudio (or when the document is rendered via the custom function), <code>stage-render.R</code>:</p>
-<ol type="1">
-<li>Calls <code>rmarkdown::render()</code> to produce <code>report.pdf</code> alongside the source <code>report.Rmd</code>.</li>
-<li>Creates <code>analysis/report/share/</code> if it does not exist.</li>
-<li>Copies the PDF to <code>analysis/report/share/&lt;slug&gt;-&lt;YYYY-MM-DD&gt;-dN.pdf</code>, where <code>N</code> is a per-day draft counter starting at 1.</li>
-<li>Appends a row to <code>analysis/report/share/MANIFEST.md</code> recording the filename, source path, and render timestamp.</li>
-</ol>
-<p>The path depth in <code>file.path(dirname(input), '..', '..', '..', 'tools')</code> assumes the <code>report.Rmd</code> is three directory levels below the project root (<code>analysis/report/NN-slug/report.Rmd</code>). For reports at two levels deep (<code>analysis/report/report.Rmd</code>), use <code>'..', '..', 'tools'</code> instead.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://focusonr.org/posts/zc-manuscript-report-elements/media/images/ambiance2.jpg" class="img-fluid figure-img" style="height:3.5in"></p>
-<figcaption>A stack of dated pages in an open manila folder beside a rubber date stamp: provenance recorded without manual effort.</figcaption>
-</figure>
-</div>
-</section>
-
-<section id="element-7b-render-timestamp-footer" class="level2">
-<h2 class="anchored" data-anchor-id="element-7b-render-timestamp-footer">Element 7b: Render Timestamp Footer</h2>
-<p>Immediately after the <code>{#refs}</code> block, add a footer chunk:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"></span>
-<span id="cb7-2">\vfill</span>
-<span id="cb7-3"></span>
-<span id="cb7-4">---</span>
-<span id="cb7-5"></span>
-<span id="cb7-6">*Rendered on 2026-11-09 at 12:19 PST.*  </span>
-<span id="cb7-7">*Source: `/Users/zenn/prj/web/ryyblog/posts/zc-manuscript-report-elements/index.rmarkdown`*</span></code></pre></div></div>
-<p>(In practice, name the chunk <code>footer</code> as shown; the label is renamed here only to avoid a knitr duplicate-label error within this post’s own render.)</p>
-<p><code>\vfill</code> pushes the footer to the bottom of the last page, regardless of how much content precedes it. The substitution pattern handles both direct Dropbox paths and the <code>Library/CloudStorage/Dropbox</code> mount point used on macOS. The result is a line such as:</p>
-<pre><code>Rendered on 2026-05-25 at 14:30 PDT.
-Source: ~/prj/res/01-myproject/myproject/analysis/report/01-paper/report.Rmd</code></pre>
-<p>This makes the PDF self-documenting: any reader who receives the file can identify the source directory without consulting the staging manifest.</p>
-</section>
-</section>
-<section id="full-yaml-template" class="level1">
-<h1>Full YAML Template</h1>
-<p>The complete <code>header-includes:</code> block and surrounding YAML fields, ready to copy into a <code>report.Rmd</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb9-1"><span class="pp" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">---</span></span>
-<span id="cb9-2"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">title</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> </span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Manuscript Title"</span></span>
-<span id="cb9-3"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">author</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> </span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"Author Name, Ph.D.</span><span class="sc" style="color: #5E5E5E;
-background-color: null;
-font-style: inherit;">\\</span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">thanks{Institution; ORCID: 0000-0000-0000-0000}"</span></span>
-<span id="cb9-4"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">date</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> </span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'2026-11-09'</span></span>
-<span id="cb9-5"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">output</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span></span>
-<span id="cb9-6"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  bookdown:</span><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">:pdf_document2</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span></span>
-<span id="cb9-7"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">    </span><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">toc</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> </span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">true</span></span>
-<span id="cb9-8"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">    </span><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">number_sections</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> </span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">true</span></span>
-<span id="cb9-9"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">    </span><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">latex_engine</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> xelatex</span></span>
-<span id="cb9-10"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">    </span><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">keep_tex</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> </span><span class="ch" style="color: #20794D;
-background-color: null;
-font-style: inherit;">true</span></span>
-<span id="cb9-11"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">geometry</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> </span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"left=3cm,right=5cm,top=2cm,bottom=2cm"</span></span>
-<span id="cb9-12"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">header-includes</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span></span>
-<span id="cb9-13"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  </span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">-</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> \usepackage{booktabs}</span></span>
-<span id="cb9-14"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  </span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">-</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> \usepackage{setspace}</span></span>
-<span id="cb9-15"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  </span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">-</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> \setstretch{1.1}</span></span>
-<span id="cb9-16"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  </span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">-</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> \usepackage{lineno}</span></span>
-<span id="cb9-17"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  </span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">-</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> \linenumbers</span></span>
-<span id="cb9-18"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">bibliography</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> references.bib</span></span>
-<span id="cb9-19"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">knit</span><span class="kw" style="color: #003B4F;
-background-color: null;
-font-weight: bold;
-font-style: inherit;">:</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;"> (function(input, encoding)</span></span>
-<span id="cb9-20"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">  source(normalizePath(file.path(</span></span>
-<span id="cb9-21"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">    dirname(input), '..', '..', '..', 'tools',</span></span>
-<span id="cb9-22"><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">    </span><span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">'stage-render.R'</span><span class="at" style="color: #657422;
-background-color: null;
-font-style: inherit;">)))$value(input, encoding))</span></span>
-<span id="cb9-23"><span class="pp" style="color: #AD0000;
-background-color: null;
-font-style: inherit;">---</span></span></code></pre></div></div>
-<p>And the tail of the document:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;"># References</span></span>
-<span id="cb10-2"></span>
-<span id="cb10-3">::: {#refs}</span>
-<span id="cb10-4">:::</span>
-<span id="cb10-5"></span>
-<span id="cb10-6"></span>
-<span id="cb10-7">\vfill</span>
-<span id="cb10-8"></span>
-<span id="cb10-9">---</span>
-<span id="cb10-10"></span>
-<span id="cb10-11">*Rendered on 2026-11-09 at 12:19 PST.*  </span>
-<span id="cb10-12">*Source: `/Users/zenn/prj/web/ryyblog/posts/zc-manuscript-report-elements/index.rmarkdown`*</span></code></pre></div></div>
-<p>The full generic checklist is at <code>docs/zzc-rmd-format-checklist.md</code>.</p>
-</section>
-<section id="daily-workflow" class="level1">
-<h1>Daily Workflow</h1>
-<p>Once the seven elements are in place, the render-and-stage workflow reduces to a single button press in RStudio:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Action</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Press Knit in RStudio</td>
-<td><code>report.pdf</code> updated; dated copy staged in <code>share/</code></td>
-</tr>
-<tr class="even">
-<td>Open <code>share/MANIFEST.md</code></td>
-<td>Full audit trail of every render with timestamps</td>
-</tr>
-<tr class="odd">
-<td>Send collaborator a link</td>
-<td>Dated filename is unambiguous about which version</td>
-</tr>
-<tr class="even">
-<td>Run the compliance audit</td>
-<td><code>grep</code> against all non-archive <code>report.Rmd</code> files</td>
-</tr>
-</tbody>
-</table>
-<p>The compliance audit command that checks all seven elements across a research program directory is included as an appendix to the checklist in <code>docs/zzc-rmd-format-checklist.md</code>.</p>
-</section>
-<section id="things-to-watch-out-for" class="level1">
-<h1>Things to Watch Out For</h1>
-<ol type="1">
-<li><p><strong>The footer chunk must come after <code>{#refs}</code>, not before <code># References</code>.</strong> If the footer chunk is placed before the <code># References</code> heading, the bibliography renders after the timestamp, placing the timestamp somewhere in the middle of the document rather than on the last page. The correct order in source is: <code># References</code> heading, then <code>{#refs}</code> div, then the footer chunk.</p></li>
-<li><p><strong><code>\\thanks</code> requires double-quoted YAML and escaped backslash.</strong> Single-quoted YAML strings (<code>author: 'Name'</code>) do not process escape sequences, so <code>\\thanks</code> would appear literally in the output. The author field must use double quotes. Inside double-quoted YAML, one backslash is consumed by YAML, so <code>\\thanks</code> reaches LaTeX as <code>\thanks</code>.</p></li>
-<li><p><strong>The <code>knit:</code> path depth must match the actual directory depth.</strong> <code>file.path(dirname(input), '..', '..', '..', 'tools')</code> works for <code>analysis/report/NN-slug/report.Rmd</code> (three levels from project root). For <code>analysis/report/report.Rmd</code> (two levels), use <code>'..', '..', 'tools'</code>. An incorrect depth produces a ‘cannot open file’ error when the Knit button is pressed.</p></li>
-<li><p><strong>The path substitution pattern must match the actual Dropbox mount.</strong> On macOS, Dropbox is sometimes mounted at <code>~/Dropbox</code> and sometimes at <code>~/Library/CloudStorage/Dropbox</code>. The regex <code>^/Users/[^/]+/(Library/CloudStorage/)?Dropbox/prj/</code> covers both. The simpler pattern <code>^/Users/zenn/Dropbox/prj/</code> fails silently when the path goes through <code>Library/CloudStorage/</code>, leaving the full absolute path in the footer rather than the <code>~/prj/...</code> abbreviation.</p></li>
-<li><p><strong><code>render_console()</code> and other rendering functions require the installed package to match the source.</strong> If a package is updated in its source repository but the installed copy is not refreshed, functions present in the source but absent in the installed version will produce ‘could not find function’ errors. Run <code>install.packages('&lt;pkg&gt;', repos = NULL, type = 'source')</code> from the project source directory before rendering.</p></li>
-<li><p><strong><code>lineno</code> can conflict with <code>amsmath</code> display environments.</strong> If a render produces a LaTeX error mentioning <code>lineno</code> near a display equation, wrap the equation in <code>\begin{linenomath*}</code> … <code>\end{linenomath*}</code>. This is a known limitation of the <code>lineno</code> package, not an error in the YAML configuration.</p></li>
-</ol>
-</section>
-<section id="uninstall-rollback" class="level1">
-<h1>Uninstall / Rollback</h1>
-<p>To remove the seven elements from a <code>report.Rmd</code> and return to a plain document:</p>
-<ol type="1">
-<li>Remove the <code>geometry:</code> YAML field.</li>
-<li>Remove <code>\usepackage{lineno}</code> and <code>\linenumbers</code> from <code>header-includes:</code>.</li>
-<li>Remove <code>\usepackage{setspace}</code> and <code>\setstretch{1.1}</code> from <code>header-includes:</code>.</li>
-<li>Revert <code>author:</code> to a plain string without <code>\thanks{}</code>.</li>
-<li>Remove the <code>knit:</code> field; RStudio will revert to the default <code>rmarkdown::render()</code> workflow.</li>
-<li>Remove the <code>{#refs}</code> div; pandoc will auto-place the bibliography at the end of the document.</li>
-<li>Remove the <code>{r footer}</code> chunk.</li>
-</ol>
-<p>No files outside the <code>report.Rmd</code> are modified by adding these elements, so rollback is a pure text edit.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="https://focusonr.org/posts/zc-manuscript-report-elements/media/images/ambiance3.jpg" class="img-fluid figure-img" style="height:3.5in"></p>
-<figcaption>The last page of a printed manuscript curling at the corner, an italic line below a thin rule: a self-documenting render timestamp.</figcaption>
-</figure>
-</div>
-</section>
-<section id="what-did-we-learn" class="level1">
-<h1>What Did We Learn?</h1>
-<section id="lessons-learned" class="level2">
-<h2 class="anchored" data-anchor-id="lessons-learned">Lessons Learned</h2>
-<p><strong>Conceptual Understanding:</strong></p>
-<ul>
-<li>Format elements and statistical content are separable concerns. Auditing a manuscript compendium for format compliance does not require reading the statistical sections; the YAML header and the document tail are self-contained.</li>
-<li>Convention without enforcement accumulates debt. Seven required elements applied at project initialization cost five minutes; the same elements applied across fifty existing projects cost several hours of audit and editing. The checklist exists to make the initialization cost negligible.</li>
-<li>Ordering matters as much as presence. The <code>{#refs}</code> div and footer chunk must appear in a specific sequence; having both but in the wrong order produces the same symptom (timestamp not on last page) as having neither.</li>
-</ul>
-<p><strong>Technical Skills:</strong></p>
-<ul>
-<li>The <code>\thanks{}</code> footnote mechanism is the standard LaTeX approach for title-page affiliation. It is not a zzcollab-specific invention; it is the same mechanism used by journal LaTeX classes.</li>
-<li>The <code>{#refs}</code> div is a pandoc extension, not an R Markdown invention. It works in any pandoc-rendered document; the zzcollab compendium happens to use pandoc via rmarkdown/bookdown.</li>
-<li>The path substitution regex <code>(Library/CloudStorage/)?</code> handles the optional intermediate path with a single optional group, which is more robust than two separate substitution calls.</li>
-</ul>
-<p><strong>Gotchas and Pitfalls:</strong></p>
-<ul>
-<li>Checking only that an element is present is not sufficient; the order in which elements appear in the document also determines the output. An audit that grep-checks for <code>{#refs}</code> without also verifying its position relative to <code>{r footer}</code> will produce false positives.</li>
-<li>The <code>knit:</code> field is silently ignored when <code>rmarkdown::render()</code> is called directly (as opposed to using the Knit button or the custom knit function). If the staged PDF is not being created, verify that the render is going through the custom <code>knit:</code> function, not through a bare <code>rmarkdown::render()</code> call in a script.</li>
-</ul>
-</section>
-<section id="limitations" class="level2">
-<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
-<ul>
-<li>The seven elements apply specifically to PDF output via LaTeX. HTML output from the same <code>report.Rmd</code> will not display line numbers or the wide right margin; those are LaTeX-only features.</li>
-<li>The <code>stage-render.R</code> hook path depth assumption (<code>'..', '..', '..', 'tools'</code>) is not validated at YAML parse time. An incorrect depth produces a runtime error only when the Knit button is pressed.</li>
-<li>The footer chunk produces plain text output. It does not embed metadata into the PDF properties (XMP or PDF/A); for archival traceability, the staging manifest is the authoritative record.</li>
-</ul>
-</section>
-<section id="opportunities-for-improvement" class="level2">
-<h2 class="anchored" data-anchor-id="opportunities-for-improvement">Opportunities for Improvement</h2>
-<ol type="1">
-<li>Add a <code>validate_rmd_format()</code> R function to the zzcollab package that reads a <code>report.Rmd</code> and returns a named logical vector for each of the seven elements, replacing the current manual grep audit.</li>
-<li>Add a <code>make check-format</code> target to the compendium Makefile that calls the validation function on all <code>report.Rmd</code> files in <code>analysis/report/</code>.</li>
-<li>Extend the <code>stage-render.R</code> hook to append a format-compliance summary to <code>MANIFEST.md</code> alongside the render timestamp, so non-compliant renders are flagged automatically.</li>
-<li>Provide a <code>zzc add-format-elements</code> CLI command that patches an existing <code>report.Rmd</code> with the seven required elements non-destructively.</li>
-<li>Investigate whether the <code>lineno</code>-vs-<code>amsmath</code> conflict can be resolved by a package-level <code>\AtBeginDocument{\linenumbers}</code> call, which would defer activation until after equation environments are initialized.</li>
-</ol>
-</section>
-</section>
-<section id="wrapping-up" class="level1">
-<h1>Wrapping Up</h1>
-<p>Seven YAML and structural elements separate a zzcollab manuscript PDF that is ready for review circulation from one that needs to be sent back for formatting. Line numbers, a wide right margin, and correct line spacing are the elements that reviewers and co-authors need to interact with the document efficiently. The author affiliation and ORCID ensure the title page meets journal requirements. The <code>knit:</code> hook creates a dated staging copy automatically, eliminating the ‘which version is current?’ problem. The <code>{#refs}</code> div and footer chunk together ensure the provenance stamp appears on the last page of every rendered PDF.</p>
-<p>Four points are worth retaining. First, order matters: the footer chunk must follow the <code>{#refs}</code> block, not precede <code># References</code>. Second, the <code>\thanks{}</code> author field requires double-quoted YAML. Third, the <code>knit:</code> path depth must be adjusted to match the actual directory depth of the <code>report.Rmd</code> within the compendium. Fourth, the Dropbox path substitution regex must cover both the direct and <code>Library/CloudStorage</code> mount paths.</p>
-<p>The generic checklist in <code>docs/zzc-rmd-format-checklist.md</code> covers all seven elements and can be applied to any existing or new compendium <code>report.Rmd</code> without modifying any other files.</p>
-</section>
-<section id="see-also" class="level1">
-<h1>See Also</h1>
-<p><strong>Key resources:</strong></p>
-<ul>
-<li><a href="https://ctan.org/pkg/lineno">lineno LaTeX package documentation</a>: full reference for line numbering options and known conflicts.</li>
-<li><a href="https://pandoc.org/MANUAL.html#divs-and-spans">pandoc Divs and Spans</a>: explanation of the <code>{#refs}</code> mechanism in pandoc-flavoured Markdown.</li>
-<li><a href="https://bookdown.org/yihui/bookdown/">bookdown: Authoring Books and Technical Documents</a>: reference for <code>bookdown::pdf_document2</code> and cross-referencing.</li>
-<li><a href="https://github.com/rgt47/zzcollab">zzcollab documentation</a>: source and documentation for the zzcollab framework, including <code>tools/stage-render.R</code>.</li>
-</ul>
-<hr>
-</section>
-<section id="reproducibility" class="level1">
-<h1>Reproducibility</h1>
-<p><strong>Tested configuration:</strong></p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Component</th>
-<th>Version</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Operating system</td>
-<td>macOS 15.5</td>
-</tr>
-<tr class="even">
-<td>R</td>
-<td>4.5.x</td>
-</tr>
-<tr class="odd">
-<td>rmarkdown</td>
-<td>2.29+</td>
-</tr>
-<tr class="even">
-<td>bookdown</td>
-<td>0.42+</td>
-</tr>
-<tr class="odd">
-<td>pandoc</td>
-<td>3.6+</td>
-</tr>
-<tr class="even">
-<td>TeX Live</td>
-<td>2023+</td>
-</tr>
-<tr class="odd">
-<td>Last verified</td>
-<td>2026-05-25</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Deliverable:</strong></p>
-<ul>
-<li><code>docs/zzc-rmd-format-checklist.md</code>: generic checklist for all seven elements, suitable for pasting into a new compendium README or adding to a project wiki.</li>
-</ul>
-<hr>
-<p><em>Rendered on 2026-11-09 at 12:19 PST.</em><br>
-<em>Source: <code>/Users/zenn/prj/web/ryyblog/posts/zc-manuscript-report-elements/index.rmarkdown</code></em></p>
-<hr>
-</section>
-<section id="lets-connect" class="level1">
-<h1>Let’s Connect</h1>
-<p><em>Have questions, corrections, or a format element to add? Get in touch.</em></p>
-<ul>
-<li><strong>GitHub:</strong> <a href="https://github.com/rgt47">rgt47</a></li>
-<li><strong>LinkedIn:</strong> <a href="https://linkedin.com/in/rgthomaslab">Ronald Glenn Thomas</a></li>
-<li><strong>Email:</strong> rgthomas47@gmail.com</li>
-</ul>
-<p>Feedback is particularly welcome if:</p>
-<ul>
-<li>A different <code>lineno</code> conflict has been encountered and resolved.</li>
-<li>The <code>stage-render.R</code> hook path depth has been extended to handle deeper or shallower directory structures.</li>
-<li>An eighth required element has emerged in practice that belongs on this list.</li>
-</ul>
-<hr>
-<!-- ============================================================================
-PRE-PUBLISH QA CHECKLIST: verify each item BEFORE setting draft: false
-
-[ ] YAML
-    [ ] title, date, categories, description, image filled in
-    [x] document-type: 'blog'
-    [x] draft: false
-
-[ ] Narrative complete (no remaining `[bracketed]` placeholders)
-    [ ] grep '\[' index.qmd returns only legitimate code/links
-
-[ ] Configuration artifacts present
-    [ ] docs/zzc-rmd-format-checklist.md present and complete
-    [ ] Full YAML template block verified against a real render
-    [ ] Footer chunk path regex tested against both Dropbox mount paths
-
-[ ] Things to Watch Out For
-    [ ] At least 5 gotchas listed
-    [ ] Each gotcha has both a symptom AND a fix
-
-[x] Visual design
-    [x] 1 hero image (width=80%) immediately below metaphor line
-    [x] Exactly 3 ambiance images ({.img-fluid} only, no width=NN%):
-        after Objectives, after knit hook section, before Lessons Learnt
-    [x] Hero and ambiance captions describe the actual image
-    [x] media/images/README.md attributes every image
-
-[ ] Content quality
-    [ ] Zero emoji anywhere
-    [ ] Zero em dashes (use parens or commas)
-    [ ] Single quotes preferred over double quotes in prose
-    [ ] Each YAML element explained with rationale, not just syntax
-
-[ ] Reproducibility
-    [ ] Version matrix 'Last verified' field filled in
-    [ ] Checklist file committed under docs/
-
-[ ] Render verification
-    [x] quarto render index.qmd produces clean HTML with no warnings
-    [ ] PDF renders without overflow or missing images
-    [x] Hero image displays in /blog/ listing card
-    [ ] Code blocks do not overflow 78-character width
-
-============================================================================ -->
-<section id="related-posts-in-this-cluster" class="level2">
-<h2 class="anchored" data-anchor-id="related-posts-in-this-cluster">Related posts in this cluster</h2>
-<p>This post is part of the <em>ZZCOLLAB Reproducible Compendia</em> series. Recommended reading order:</p>
-<ol type="1">
-<li>Post 01: <a href="../zc-quarto-compendium-intro/">Reproducible Blog Posts with ZZCOLLAB</a></li>
-<li>Post 02: <a href="../zc-blog-post-template/">Constructing a reproducible blog post using zzcollab tools</a></li>
-<li>Post 03: <a href="../zc-markdown-to-blog-workflow/">From Markdown to Blog Post: A ZZCOLLAB workflow</a></li>
-<li>Post 04: <a href="../zc-share-rmd-via-docker/">Sharing R Code via Docker: R Markdown Reports</a></li>
-<li>Post 05: <a href="../zc-analysis-initiation-checklist/">A 55-Item Initiation Checklist for zzcollab Data Analyses</a></li>
-<li><strong>Post 06: Seven Required Elements for a zzc Manuscript report.Rmd</strong> (this post)</li>
-<li>Post 07: <a href="../zc-tiered-ci-strategy/">A tiered CI strategy for zzcollab research compendia</a></li>
-<li>Post 08: <a href="../zc-github-actions-workflows/">GitHub Actions workflows for zzcollab research compendia</a></li>
-<li>Post 09: <a href="../zc-offload-simulations-home-server/">Offloading R Simulations to a Home Server</a></li>
-</ol>
-
-
-</section>
-</section>
-
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><section id="refs" class="level2">
-<h2 class="anchored" data-anchor-id="refs">Element 7a: Bibliography Placement with</h2>
-<p>Place an explicit div immediately after the <code># References</code> heading:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;"># References</span></span>
-<span id="cb6-2"></span>
-<span id="cb6-3">::: {#refs}</span>
-<span id="cb6-4">:::</span></code></pre></div></div>
-<p>Without the <code>{#refs}</code> div, pandoc places the bibliography at the location where it first has room, which in a bookdown document may not be immediately after the <code># References</code> heading. The div pins the bibliography to that exact location in the output, ensuring that anything placed after <code>:::</code> in the source (specifically, the footer chunk) appears after the bibliography in the PDF.</p>
-</section></section></div> ]]></description>
-  <category>zzcollab-compendia</category>
-  <category>rmarkdown</category>
-  <category>reproducibility</category>
-  <category>workflow</category>
-  <category>publishing</category>
-  <category>zzcollab-compendia</category>
-  <guid>https://focusonr.org/posts/zc-manuscript-report-elements/</guid>
-  <pubDate>Mon, 25 May 2026 07:00:00 GMT</pubDate>
-  <media:content url="https://focusonr.org/posts/zc-manuscript-report-elements/media/images/hero.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://focusonr.org/posts/zc-analysis-profile-walkthrough/media/images/hero.jpg" medium="image" type="image/jpeg" height="80" width="144"/>
 </item>
 </channel>
 </rss>
