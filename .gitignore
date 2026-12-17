@@ -27,6 +27,10 @@ _freeze/posts/
 **/HOME_CLEANUP_PLAN.*
 **/PASS_STORE_RECOVERY.*
 **/MULTI_LAPTOP_PLAN.*
+# Added 2026-09-15: these are the same class of operational security
+# document as the three listed above and were missing from the guard.
+**/DROPBOX_EXIT_PLAN.*
+**/PHOTO_CONSOLIDATION_PLAN.*
 
 # Generated hero-image candidates; chosen images are copied into posts
 _candidates/
